@@ -9,7 +9,7 @@ App estática (HTML/CSS/JS sin build), espejo de la app de la mesera, pensada pa
 
 ## Qué hace (Fase 1)
 
-- **Login con cuenta real** (Supabase Auth): la dueña entra con SU correo y contraseña. Sin PIN de 4 dígitos.
+- **Login con usuario y contraseña** (Supabase Auth): la dueña entra con SU usuario y contraseña, **sin correo visible**. Sin PIN de 4 dígitos. La app arma sola el identificador interno que Supabase pide: lo que ella escribe, en minúsculas y sin espacios, con `@metates.app` agregado si no trae `@` (ej. `duena` → `duena@metates.app`); si escribe el identificador completo con @, también entra. Las cuentas las crea la dueña en Supabase con ese identificador interno (`<usuario>@metates.app`).
 - **El rol manda en la base, no en la pantalla:** lee su fila de `mt_perfiles`. Si la cuenta no está registrada, está desactivada o es de **mesera**, el panel no la deja pasar (la mesera tiene su propio despliegue). Aquí la dueña **sí ve el dinero**: totales, corte y pagos son su pantalla.
 - **Flujo unificado en vivo:** comandas del local y pedidos de la página **juntos** en una sola lista (vista `mt_v_panel_flujo`), cada uno etiquetado por origen (🏠 Local / 🌐 Página web), con folio, mesa o cliente, mesera, estado, estado de pago y total. Se actualiza solo con Realtime (y hay botón ↻ Actualizar).
 - **Pedido web: NO se imprime solo.** Llega con la marca «⏳ Esperando tu confirmación» y una alerta arriba del panel. En el detalle, el botón **«✓ Confirmar e imprimir»** registra la confirmación de la dueña en la base y recién ahí la comanda entra al flujo de impresión. Sin confirmación, ningún pedido en línea se imprime — sin excepciones.
@@ -58,7 +58,7 @@ App estática (HTML/CSS/JS sin build), espejo de la app de la mesera, pensada pa
 
 ## Pendientes para la prueba en vivo (en este orden)
 
-1. **Crear la cuenta de la dueña** — Supabase → Authentication → Users → Add user (su correo y contraseña), copiar su UUID y registrar su perfil:
+1. **Crear la cuenta de la dueña** — Supabase → Authentication → Users → Add user, con su identificador interno (`<usuario>@metates.app`, ej. `duena@metates.app`) y su contraseña; copiar su UUID y registrar su perfil:
    ```sql
    insert into public.mt_perfiles(id, rol, nombre)
    values ('<UUID-de-la-duena>', 'duena', '<nombre>');
@@ -66,5 +66,5 @@ App estática (HTML/CSS/JS sin build), espejo de la app de la mesera, pensada pa
    Y las cuentas de las meseras con su equipo (`rol='mesera'`, `equipo='burrero1'|'burrero2'`), igual que marca el README de la mesera.
 2. **Publicar el panel** en el repo `panel-metates` (GitHub Pages, rama `main`, raíz) y abrirlo en la computadora central; instalarlo como acceso directo si se quiere.
 3. **Conectar una impresora a la PC central** (USB o Bluetooth a nivel sistema) y dejarla como impresora usable por el navegador — es la que imprime la cuenta en la prueba.
-4. **Prueba de extremo a extremo** (la misma de `../DESPLIEGUE.md` §5): la dueña abre el turno → una mesera entra con SU cuenta en SU celular e inicia su sesión → levanta la comanda de prueba → el panel la recibe al instante con sus impresiones de estación en SIMULADO → la dueña imprime **la cuenta en la impresora real de Caja** desde el panel → cobra y cierra → el corte del turno refleja la prueba.
+4. **Prueba de extremo a extremo** (la misma de `../DESPLIEGUE.md` §5): la dueña abre el turno → una mesera entra con SU usuario en SU celular e inicia su sesión → levanta la comanda de prueba → el panel la recibe al instante con sus impresiones de estación en SIMULADO → la dueña imprime **la cuenta en la impresora real de Caja** desde el panel → cobra y cierra → el corte del turno refleja la prueba.
 5. **Pruebas de rol:** con la cuenta de la mesera se intenta abrir el panel — debe rebotar con el aviso de rol. Y en la app de la mesera, confirmar que no se ve ningún total.

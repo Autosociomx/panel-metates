@@ -28,8 +28,8 @@ function aviso(titulo, texto, reintentar) {
 function errorHumano(err) {
   if (!err) return 'Algo salió mal. Intenta de nuevo.';
   const m = (err.message || '').toLowerCase();
-  if (m.includes('invalid login')) return 'Correo o contraseña incorrectos.';
-  if (m.includes('email not confirmed')) return 'Tu cuenta aún no está confirmada.';
+  if (m.includes('invalid login')) return 'Usuario o contraseña incorrectos.';
+  if (m.includes('email not confirmed')) return 'Tu usuario aún no está confirmado.';
   if (m.includes('network') || m.includes('fetch')) return 'Sin conexión. Revisa el internet.';
   return err.message || 'Algo salió mal. Intenta de nuevo.';
 }
@@ -116,6 +116,15 @@ function cambiarVista(v) {
 }
 
 /* ── Login y rol ─────────────────────────────────────────── */
+/* La pantalla pide solo el USUARIO, sin correo visible. La app arma
+   sola el identificador interno de Supabase Auth: minúsculas, sin
+   espacios, y si no trae «@» le agrega «@metates.app». Si la persona
+   escribe el identificador completo con @, se usa tal cual. */
+function identificadorInterno(valor) {
+  const limpio = String(valor || '').trim().toLowerCase().replace(/\s+/g, '');
+  if (!limpio) return '';
+  return limpio.includes('@') ? limpio : limpio + '@metates.app';
+}
 async function login(ev) {
   ev.preventDefault();
   const btn = $('btn-login');
@@ -123,7 +132,7 @@ async function login(ev) {
   err.classList.add('oculta');
   btn.disabled = true; btn.textContent = 'Entrando…';
   const { data, error } = await sb.auth.signInWithPassword({
-    email: $('login-correo').value.trim(),
+    email: identificadorInterno($('login-usuario').value),
     password: $('login-clave').value,
   });
   btn.disabled = false; btn.textContent = 'Entrar al panel';
