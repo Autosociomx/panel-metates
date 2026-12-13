@@ -1,0 +1,230 @@
+/* Panel Metates — panel de la dueña (Fase 1)
+   Misma paleta que la app de la mesera: fondo cálido, tinta oscura,
+   rojo/amarillo de la marca, verde de acción. Pensado para la
+   computadora central y usable también en el celular de la dueña. */
+:root{
+  --fondo:#faf6f0;
+  --tarjeta:#ffffff;
+  --tinta:#241d16;
+  --tinta-suave:#6f6154;
+  --borde:#e7dccb;
+  --rojo:#c82820;
+  --rojo-suave:#fdeceb;
+  --amarillo:#fabe28;
+  --verde:#1d9e50;
+  --verde-oscuro:#157a3c;
+  --oscuro:#181410;
+  --radio:16px;
+  --sombra:0 2px 10px rgba(36,29,22,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--fondo);color:var(--tinta);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.oculta{display:none !important}
+h1{font-size:1.55rem;margin:.4rem 0}
+h2{font-size:1.25rem;margin:.6rem 0}
+h3{font-size:1.02rem;margin:1rem 0 .35rem}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+
+/* ── Pantallas centradas (login / avisos) ── */
+.pantalla{min-height:100dvh}
+.tarjeta-centro{
+  max-width:430px;margin:0 auto;padding:2.2rem 1.4rem;text-align:center;
+  display:flex;flex-direction:column;gap:.8rem;align-items:stretch;
+}
+.logo-circulo{
+  width:84px;height:84px;margin:0 auto;border-radius:50%;
+  background:#0a0807;color:var(--amarillo);border:5px solid var(--rojo);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.3rem;font-weight:800;
+}
+.tarjeta-centro .sub,.tarjeta-centro .aviso{color:var(--tinta-suave);margin:0}
+.tarjeta-centro form{display:flex;flex-direction:column;gap:.9rem;text-align:left}
+.tarjeta-centro label{font-weight:600;display:flex;flex-direction:column;gap:.35rem}
+.tarjeta-centro input{
+  padding:14px;border:1.5px solid var(--borde);border-radius:12px;background:#fff;width:100%;
+  font-size:1.05rem;
+}
+.nota{color:var(--tinta-suave);font-size:.92rem;margin:0}
+.error{
+  background:var(--rojo-suave);color:#8f1d17;border:1px solid #f3c1bd;
+  border-radius:10px;padding:.6rem .8rem;margin:0;font-size:.95rem;
+}
+
+/* ── Botones ── */
+.btn-grande{
+  border:none;border-radius:14px;padding:16px;font-size:1.08rem;font-weight:700;width:100%;
+}
+.btn-verde{background:var(--verde);color:#fff}
+.btn-verde:active{background:var(--verde-oscuro)}
+.btn-verde:disabled{background:#9db8a6}
+.btn-oscuro{background:var(--oscuro);color:#fff}
+.btn-fantasma{background:transparent;color:var(--tinta-suave);border:1.5px solid var(--borde)}
+.btn-mini{
+  border:1.5px solid var(--borde);background:#fff;border-radius:999px;
+  padding:7px 13px;font-size:.9rem;font-weight:600;color:var(--tinta);
+}
+.btn-accion{
+  border:none;border-radius:12px;padding:11px 18px;font-size:1rem;font-weight:700;
+}
+.btn-accion.btn-fantasma{border:1.5px solid var(--borde)}
+
+/* ── Barra superior ── */
+.barra{
+  position:sticky;top:0;z-index:30;background:var(--oscuro);color:#fff;
+  display:flex;align-items:center;gap:.6rem;padding:.65rem 1rem;
+}
+.barra-info{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.barra-info strong{font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra-detalle{font-size:.82rem;color:#d8c9ae}
+.barra .btn-mini{background:transparent;color:#fff;border-color:#4a4036}
+
+/* ── Alerta de pedidos web ── */
+.alerta-web{
+  background:#fff4d6;border-bottom:2px solid var(--amarillo);color:#5c4300;
+  padding:.7rem 1rem;font-size:.98rem;
+}
+
+/* ── Barra del turno ── */
+.turno-barra{
+  background:var(--tarjeta);border-bottom:1.5px solid var(--borde);
+  padding:.8rem 1rem;display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;
+  max-width:1100px;margin:0 auto;width:100%;
+}
+.turno-info{display:flex;flex-direction:column;margin-right:auto}
+.sesiones{display:flex;flex-wrap:wrap;gap:.4rem}
+.sesion-chip{
+  background:#eef7f0;border:1.5px solid #bfe3cc;color:#14532d;border-radius:999px;
+  padding:4px 11px;font-size:.86rem;font-weight:600;
+}
+.turno-botones{display:flex;gap:.5rem}
+.turno-barra .error{flex-basis:100%}
+
+/* ── Tabs ── */
+.tabs{
+  display:flex;gap:.5rem;padding:.7rem 1rem 0;max-width:1100px;margin:0 auto;width:100%;
+}
+.tab{
+  flex:1;border:2px solid var(--borde);background:#fff;color:var(--tinta);
+  border-radius:12px;padding:12px;font-size:1.02rem;font-weight:700;
+}
+.tab.activa{background:var(--oscuro);color:#fff;border-color:var(--oscuro)}
+
+/* ── Contenido ── */
+#vista-flujo,#vista-estaciones,#vista-corte{
+  max-width:1100px;margin:0 auto;padding:1rem;width:100%;
+}
+
+/* ── Tarjetas de comanda ── */
+.flujo-lista{display:flex;flex-direction:column;gap:.8rem}
+.cmd{
+  background:var(--tarjeta);border:2px solid var(--borde);border-radius:var(--radio);
+  box-shadow:var(--sombra);padding:.9rem 1rem;text-align:left;width:100%;
+  display:flex;flex-direction:column;gap:.45rem;font-size:1rem;color:var(--tinta);
+}
+.cmd.web-sin-confirmar{border-color:var(--rojo);background:#fff7f6}
+.cmd-cabeza{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.cmd-folio{font-weight:800;font-size:1.12rem}
+.cmd-meta{color:var(--tinta-suave);font-size:.92rem}
+.cmd-pie{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.cmd-total{margin-left:auto;font-weight:800;font-size:1.12rem}
+.chip{
+  border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:700;
+  background:#f1e9db;color:var(--tinta);border:1px solid var(--borde);
+}
+.chip-origen-local{background:#eef7f0;border-color:#bfe3cc;color:#14532d}
+.chip-origen-web{background:#e8f0fe;border-color:#bcd3fa;color:#17457e}
+.chip-estado{background:var(--oscuro);color:#fff;border-color:var(--oscuro)}
+.chip-espera{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+.chip-pago{background:#fff4d6;border-color:var(--amarillo);color:#5c4300}
+.chip-simulado{
+  background:var(--amarillo);border-color:#d9a50f;color:#3a2a00;
+  font-size:.72rem;vertical-align:middle;
+}
+
+/* ── Estaciones ── */
+.estaciones-lista{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.8rem;
+  margin-top:.8rem;
+}
+.est{
+  background:var(--tarjeta);border:2px solid var(--borde);border-radius:var(--radio);
+  box-shadow:var(--sombra);padding:1rem;display:flex;flex-direction:column;gap:.55rem;
+}
+.est.apagada{opacity:.62}
+.est-cabeza{display:flex;align-items:center;gap:.5rem}
+.est-cabeza strong{font-size:1.08rem}
+.est-fila{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.interruptor{
+  border:2px solid var(--borde);background:#fff;border-radius:999px;
+  padding:7px 14px;font-weight:700;font-size:.9rem;color:var(--tinta);
+}
+.interruptor.encendido{background:var(--verde);border-color:var(--verde);color:#fff}
+.interruptor.sim{background:var(--amarillo);border-color:#d9a50f;color:#3a2a00}
+
+/* ── Corte ── */
+.corte-tarjetas{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem;margin:.8rem 0;
+}
+.corte-tarjeta{
+  background:var(--tarjeta);border:2px solid var(--borde);border-radius:var(--radio);
+  box-shadow:var(--sombra);padding:1rem;text-align:center;
+}
+.corte-tarjeta .monto{font-size:1.7rem;font-weight:800;display:block}
+.corte-tarjeta .rotulo{color:var(--tinta-suave);font-size:.92rem}
+
+/* ── Hoja de detalle ── */
+.hoja{position:fixed;inset:0;z-index:50}
+.hoja-fondo{position:absolute;inset:0;background:rgba(20,15,10,.55)}
+.hoja-caja{
+  position:absolute;left:0;right:0;bottom:0;max-height:92dvh;overflow:auto;
+  background:var(--fondo);border-radius:20px 20px 0 0;padding:1.1rem 1.2rem 1.6rem;
+  max-width:760px;margin:0 auto;
+}
+.hoja-cabeza{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.hoja-cabeza h2{margin:0}
+.det-bloque{
+  background:var(--tarjeta);border:1.5px solid var(--borde);border-radius:12px;
+  padding:.7rem .9rem;font-size:.97rem;
+}
+.det-items,.det-lista{list-style:none;margin:.4rem 0;padding:0;display:flex;flex-direction:column;gap:.5rem}
+.det-items li,.det-lista li{
+  background:var(--tarjeta);border:1.5px solid var(--borde);border-radius:12px;padding:.6rem .8rem;
+}
+.di-detalle{color:var(--tinta-suave);font-size:.88rem}
+.di-quien{color:var(--rojo);font-size:.88rem;font-weight:600}
+.di-importe{float:right;font-weight:700}
+.det-total{font-size:1.15rem;text-align:right;margin:.6rem 0 0}
+.det-acciones{display:flex;flex-direction:column;gap:.6rem;margin-top:1rem}
+
+.relleno-final{height:2rem}
+
+/* ── Ticket de la cuenta (80 mm) ──
+   En pantalla no existe; al imprimir, es lo ÚNICO que sale: la
+   cuenta real de la comanda, al ancho de una impresora térmica
+   de 80 mm, por el diálogo de impresión del navegador de la PC
+   central (cualquier impresora conectada a la PC sirve). */
+#ticket{display:none}
+@media print{
+  @page{size:80mm auto;margin:2mm}
+  body{background:#fff}
+  .pantalla,.hoja{display:none !important}
+  #ticket{
+    display:block;width:76mm;margin:0 auto;color:#000;background:#fff;
+    font-family:"Courier New",ui-monospace,monospace;font-size:12px;line-height:1.35;
+  }
+  #ticket .tk-centro{text-align:center}
+  #ticket .tk-negocio{font-size:16px;font-weight:700}
+  #ticket .tk-linea{border-top:1px dashed #000;margin:6px 0}
+  #ticket .tk-tabla{width:100%;border-collapse:collapse}
+  #ticket .tk-tabla td{vertical-align:top;padding:1px 0}
+  #ticket .tk-tabla td.cant{width:9mm}
+  #ticket .tk-tabla td.imp{text-align:right;white-space:nowrap}
+  #ticket .tk-det{font-size:11px}
+  #ticket .tk-total{font-size:16px;font-weight:700;text-align:right}
+}

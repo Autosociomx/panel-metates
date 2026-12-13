@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel Metates — Taquería Los Metates</title>
+<meta name="description" content="Panel de la dueña de Taquería Los Metates: flujo de comandas en vivo, estaciones, impresión de la cuenta y corte del turno.">
+<meta name="theme-color" content="#181410">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Panel Metates">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══ Aviso: falta la anon key en config.js ═══ -->
+<section id="pantalla-config" class="pantalla oculta">
+  <div class="tarjeta-centro">
+    <div class="logo-circulo">P</div>
+    <h1>Panel Metates</h1>
+    <p class="aviso">Falta conectar el panel con la base de datos.</p>
+    <p>En el archivo <strong>config.js</strong> hay que pegar la <strong>anon key</strong> del proyecto ConectaX
+       (Supabase → Settings → API). Sin esa llave el panel no puede entrar.</p>
+    <p class="nota">Avisar a Miguel para terminar la configuración.</p>
+  </div>
+</section>
+
+<!-- ═══ Login (cuenta real de la dueña; sin PIN) ═══ -->
+<section id="pantalla-login" class="pantalla oculta">
+  <div class="tarjeta-centro">
+    <div class="logo-circulo">P</div>
+    <h1>Panel Metates</h1>
+    <p class="sub">Taquería Los Metates · panel de la dueña</p>
+    <form id="form-login" autocomplete="on">
+      <label>Correo
+        <input id="login-correo" type="email" inputmode="email" autocomplete="username" required placeholder="tu@correo.com">
+      </label>
+      <label>Contraseña
+        <input id="login-clave" type="password" autocomplete="current-password" required placeholder="Tu contraseña">
+      </label>
+      <p id="login-error" class="error oculta"></p>
+      <button id="btn-login" type="submit" class="btn-grande btn-verde">Entrar al panel</button>
+    </form>
+    <p class="nota">Este panel es solo para la dueña. Las meseras tienen su propia app.</p>
+  </div>
+</section>
+
+<!-- ═══ Avisos de bloqueo (sin perfil / la cuenta no es de dueña) ═══ -->
+<section id="pantalla-aviso" class="pantalla oculta">
+  <div class="tarjeta-centro">
+    <div class="logo-circulo">P</div>
+    <h1 id="aviso-titulo">Un momento</h1>
+    <p id="aviso-texto" class="aviso"></p>
+    <button id="btn-aviso-reintentar" class="btn-grande btn-verde oculta">Volver a revisar</button>
+    <button id="btn-aviso-salir" class="btn-grande btn-fantasma">Salir de la cuenta</button>
+  </div>
+</section>
+
+<!-- ═══ Pantalla principal ═══ -->
+<section id="pantalla-app" class="pantalla oculta">
+
+  <header class="barra">
+    <div class="barra-info">
+      <strong id="barra-nombre">Panel Metates</strong>
+      <span id="barra-detalle" class="barra-detalle"></span>
+    </div>
+    <button id="btn-instalar" class="btn-mini oculta">📲 Instalar</button>
+    <button id="btn-refrescar" class="btn-mini">↻ Actualizar</button>
+    <button id="btn-salir" class="btn-mini">Salir</button>
+  </header>
+
+  <!-- Alerta de pedidos web sin confirmar -->
+  <div id="alerta-web" class="alerta-web oculta">
+    <span>🔔 Tienes <strong id="alerta-web-num">0</strong> pedido(s) de la página esperando tu confirmación. Sin tu confirmación <strong>no se imprimen</strong>.</span>
+  </div>
+
+  <!-- Barra del turno -->
+  <div class="turno-barra">
+    <div class="turno-info">
+      <strong id="turno-estado">Turno: —</strong>
+      <span id="turno-detalle" class="nota"></span>
+    </div>
+    <div id="sesiones-activas" class="sesiones"></div>
+    <div class="turno-botones">
+      <button id="btn-abrir-turno" class="btn-accion btn-verde oculta">Abrir turno</button>
+      <button id="btn-cerrar-turno" class="btn-accion btn-fantasma oculta">Cerrar turno</button>
+    </div>
+    <p id="turno-error" class="error oculta"></p>
+  </div>
+
+  <nav class="tabs">
+    <button id="tab-flujo" class="tab activa">🧾 Flujo</button>
+    <button id="tab-estaciones" class="tab">🖨️ Estaciones</button>
+    <button id="tab-corte" class="tab">💰 Corte</button>
+  </nav>
+
+  <!-- Vista: flujo de comandas en vivo -->
+  <div id="vista-flujo">
+    <p id="flujo-vacio" class="nota oculta">Todavía no hay comandas en este turno.</p>
+    <div id="flujo-lista" class="flujo-lista"></div>
+    <div class="relleno-final"></div>
+  </div>
+
+  <!-- Vista: estaciones e impresión -->
+  <div id="vista-estaciones" class="oculta">
+    <p class="nota">Una impresora por estación de cocina. En esta fase <strong>las estaciones de cocina trabajan en modo simulado</strong>:
+       el panel registra la impresión en la base y la marca <span class="chip chip-simulado">SIMULADO</span>, sin fingir papel real.
+       La <strong>cuenta en Caja</strong> es distinta: se imprime <strong>de verdad desde la computadora central</strong>
+       (el diálogo de impresión del navegador, en cualquier impresora que la PC tenga conectada).</p>
+    <div id="estaciones-lista" class="estaciones-lista"></div>
+    <div class="relleno-final"></div>
+  </div>
+
+  <!-- Vista: corte del turno (solo lectura) -->
+  <div id="vista-corte" class="oculta">
+    <h2>Corte del turno</h2>
+    <p class="nota">Calculado en vivo de las comandas del turno abierto (sin contar las canceladas). Es solo lectura: aquí no se captura ningún número a mano.</p>
+    <div id="corte-cuerpo"></div>
+    <div class="relleno-final"></div>
+  </div>
+</section>
+
+<!-- ═══ Detalle de una comanda ═══ -->
+<div id="detalle" class="hoja oculta" role="dialog" aria-modal="true">
+  <div class="hoja-fondo" id="detalle-fondo"></div>
+  <div class="hoja-caja">
+    <div class="hoja-cabeza">
+      <div>
+        <h2 id="det-folio">Folio —</h2>
+        <p id="det-meta" class="nota"></p>
+      </div>
+      <button id="det-cerrar" class="btn-mini" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div id="det-cliente" class="det-bloque oculta"></div>
+
+    <h3>Partidas</h3>
+    <ul id="det-items" class="det-items"></ul>
+    <p id="det-nota" class="nota oculta"></p>
+    <p class="det-total">Total: <strong id="det-total">$0</strong></p>
+
+    <h3>Impresión por estación</h3>
+    <ul id="det-impresiones" class="det-lista"></ul>
+
+    <h3>Pago</h3>
+    <div id="det-pago" class="det-bloque"></div>
+
+    <p id="det-error" class="error oculta"></p>
+    <div class="det-acciones">
+      <button id="btn-confirmar-web" class="btn-grande btn-verde oculta">✓ Confirmar e imprimir</button>
+      <button id="btn-imprimir-cuenta" class="btn-grande btn-oscuro oculta">🧾 Imprimir cuenta en Caja · impresión real desde esta PC</button>
+      <button id="btn-cobrar" class="btn-grande btn-verde oculta">💵 Cobrar y cerrar comanda</button>
+      <button id="btn-cancelar-comanda" class="btn-grande btn-fantasma oculta">Cancelar comanda</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Ticket de la cuenta (solo existe al imprimir, 80 mm) ═══ -->
+<div id="ticket" aria-hidden="true">
+  <div class="tk-centro">
+    <div id="tk-negocio" class="tk-negocio">Taquería Los Metates</div>
+    <div id="tk-direccion"></div>
+    <div id="tk-telefono"></div>
+  </div>
+  <div class="tk-linea"></div>
+  <div id="tk-meta"></div>
+  <div class="tk-linea"></div>
+  <table class="tk-tabla">
+    <tbody id="tk-items"></tbody>
+  </table>
+  <div class="tk-linea"></div>
+  <div id="tk-nota"></div>
+  <div class="tk-total">TOTAL: <span id="tk-total">$0</span></div>
+  <div class="tk-linea"></div>
+  <div class="tk-centro">¡Gracias por su visita!</div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>
