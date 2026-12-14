@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dueña · Taquería Los Metates</title>
+<style>
+:root{--base:#173322;--base2:#2e4738;--base3:#455c4e;--acento:#f2b705;--acento2:#d99a00;--crema:#efe6d2;--papel:#fffaf0;--tinta:#1d1a14;--suave:#6b6252;--borde:#ddd0b4;--ok:#2e8b3e;--mal:#c0352b;--aviso:#8b5a00;
+--titulo:"Bahnschrift SemiCondensed","Bahnschrift","Arial Narrow","Roboto Condensed","Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--crema);color:var(--tinta);font:16px/1.4 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.oculto{display:none!important}
+.marco{display:flex;min-height:100vh}
+.lado{width:220px;flex:0 0 220px;background:linear-gradient(180deg,var(--base),#0f2217);color:#eef1f5;padding:16px 10px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.logo{text-align:center;margin-bottom:12px}
+.logo .m{font-size:38px;font-weight:900;color:var(--acento);line-height:1}
+.logo .n{font-family:var(--titulo);text-transform:uppercase;font-size:22px;font-weight:700;line-height:1.1}
+.logo .c{color:var(--acento);font-size:13px}
+.lado button{all:unset;box-sizing:border-box;cursor:pointer;padding:11px 12px;border-radius:9px;font-family:var(--titulo);font-size:17px;display:flex;gap:10px;align-items:center}
+.lado button:hover{background:rgba(255,255,255,.07)}
+.lado button.on{background:var(--acento);color:var(--base);font-weight:700}
+.contenido{flex:1;min-width:0;display:flex;flex-direction:column}
+header.cab{background:var(--base);color:#fff;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header.cab h1{margin:0;font:800 28px/1.1 var(--titulo);text-transform:uppercase;letter-spacing:.5px}
+header.cab .sub{color:#c9d3cc;font-size:14px}
+header.cab .crece{flex:1}
+.pastilla{border:1px solid var(--base3);border-radius:20px;padding:4px 12px;font-size:13px;color:#eef1f5;display:flex;gap:6px;align-items:center}
+.punto{width:10px;height:10px;border-radius:50%;background:#4caf60;display:inline-block}
+.punto.av{background:var(--acento)}.punto.mal{background:#e03b2b}
+main{padding:14px 18px 90px;flex:1}
+.pie{background:#e8dfc9;border-top:1px solid var(--borde);padding:10px 18px 14px;font-size:13px;color:var(--suave)}
+.tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--base);border-top:2px solid var(--acento)}
+.tabbar button{all:unset;flex:1;text-align:center;padding:8px 2px 7px;color:#d6dccf;font-size:11px;cursor:pointer}
+.tabbar button b{display:block;font-size:20px;font-weight:400}
+.tabbar button.on{color:var(--acento);font-weight:700}
+@media(max-width:900px){.lado{display:none}.tabbar{display:flex}header.cab h1{font-size:22px}main{padding:10px 10px 150px}}
+h2{font:700 22px/1.2 var(--titulo);text-transform:uppercase;letter-spacing:.4px;margin:14px 0 8px}
+h3{font:700 18px/1.2 var(--titulo);margin:12px 0 6px}
+.panel{background:var(--papel);border:1px solid var(--borde);border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(60,40,0,.07)}
+.panel.oscuro{background:linear-gradient(180deg,var(--base),#0f2217);color:#eef1f5;border-color:var(--base3)}
+.suave{color:var(--suave)}.chico{font-size:13px}
+button,select,input,textarea{font:inherit}
+button.b{min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--borde);background:#fff;color:var(--tinta);font-weight:600;cursor:pointer}
+button.b.prim{background:var(--acento);border-color:var(--acento2);color:var(--base);font-weight:800}
+button.b.mal{color:var(--mal);border-color:#e3b3ae}
+button.b.mini{min-height:36px;padding:3px 10px;font-size:14px}
+button.b:disabled{opacity:.5;cursor:default}
+button.b.on{background:var(--base);color:#fff;border-color:var(--base)}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:42px;padding:6px 10px;border:1px solid var(--borde);border-radius:9px;background:#fff;color:var(--tinta)}
+label.et{display:block;font-size:13px;font-weight:700;color:var(--suave);margin:8px 0 3px}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fila .crece{flex:1;min-width:0}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}
+.rejilla button{min-height:52px;font-size:19px}
+.platos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.platos button{min-height:66px;text-align:left;display:flex;flex-direction:column;justify-content:center}
+.platos button small{color:var(--suave);font-weight:400}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:8px 0}.tabs button{white-space:nowrap}
+.ren{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:8px;margin-bottom:8px}
+.ren .nom{font-weight:700}.ren .det{font-size:13px;color:var(--suave)}
+.q{font-size:20px;font-weight:800;min-width:28px;text-align:center}
+.envio{position:fixed;left:0;right:0;bottom:0;background:var(--base);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:25;border-top:2px solid var(--acento)}
+.envio .tot{font:800 24px var(--titulo);color:var(--acento)}
+@media(max-width:900px){.envio{bottom:56px}}
+@media(min-width:901px){.envio{left:220px}}
+.velo{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.hoja{background:var(--crema);width:100%;max-width:700px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px 0}
+.hoja .grupo{margin-top:12px}.hoja .grupo>b{font-size:13px;color:var(--suave);text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{min-height:42px;padding:4px 12px;font-weight:600}
+.chips button.on{background:var(--acento);border-color:var(--acento2);color:var(--base)}
+.pie-hoja{position:sticky;bottom:0;background:var(--crema);padding:10px 0;display:flex;gap:10px;align-items:center;border-top:1px solid var(--borde);margin-top:12px}
+.aviso{border-radius:10px;padding:9px 12px;margin:8px 0;font-size:15px}
+.aviso.info{background:#fff3cf;border:1px solid #e6cf85;color:var(--aviso)}
+.aviso.ok{background:#e1f3e4;border:1px solid #a9d6b1;color:#1f6e30}
+.aviso.mal{background:#fbe3e0;border:1px solid #e3a8a1;color:#8b1c14}
+pre.ticket{background:#fff;border:1px dashed #999;border-radius:6px;padding:8px;margin:6px 0;font:13px/1.25 "Courier New",Courier,monospace;overflow-x:auto;white-space:pre;color:#000}
+.etq{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:20px;background:#eee}
+.e-Nueva,.e-Activo{background:#fde0dc;color:#8b1c14}.e-Lista{background:#dcf0e0;color:#1f6e30}.e-Cobrada{background:#1f6e30;color:#fff}.e-Cancelada,.e-Cancelado{background:#ddd;color:#555}
+.e-Imprimiendo{background:#dbe8f7;color:#1a4f8b}.e-Enviado{background:#dcf0e0;color:#1f6e30}.e-Pendiente{background:#fff3cf;color:var(--aviso)}.e-Detenido{background:#e8dcf5;color:#5a3a8a}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.kpi{background:var(--base2);border:1px solid var(--base3);border-radius:10px;padding:10px;color:#fff}.kpi .t{font-size:13px;color:#c6cdd8}.kpi .v{font:800 24px var(--titulo)}
+.mesa-card{border:1px solid var(--borde);border-radius:12px;background:var(--papel);overflow:hidden;margin-bottom:12px}
+.mesa-card .cab{background:var(--base);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.mesa-card .cab b{font:800 24px var(--titulo);text-transform:uppercase}.mesa-card .cab span{font:800 26px var(--titulo);color:var(--acento)}
+.mesa-card .cuerpo{padding:10px 14px}
+.lin{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid #eee}.lin .q2{font-weight:800;min-width:26px}.lin .crece{flex:1}
+details{margin:6px 0}details summary{cursor:pointer;font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+table.t{width:100%;border-collapse:collapse}table.t td,table.t th{padding:4px 6px;text-align:left;border-bottom:1px solid #eee;vertical-align:middle}
+.cks{display:flex;flex-wrap:wrap;gap:4px 14px}.cks label{display:flex;gap:6px;align-items:center;min-height:32px}
+.cks input{width:20px;height:20px}
+#diag{white-space:pre-wrap;word-break:break-all;background:#fff;border:1px solid var(--borde);border-radius:8px;padding:8px;font:12px/1.3 monospace;max-height:260px;overflow:auto}
+.vista{display:block}
+.estado-vivo{font-size:12px}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--base),#0f2217);padding:20px}
+.login .caja{width:100%;max-width:400px;background:var(--papel);border-radius:16px;padding:20px 18px 22px}
+.login .logo{text-align:center;margin-bottom:12px}
+.login .logo .m{font-size:54px;font-weight:900;color:var(--base);line-height:1}
+.login .logo .n{font:700 26px/1.05 var(--titulo);text-transform:uppercase}
+.login .logo .c{color:var(--aviso);font-size:14px}
+input[type=password]{width:100%;min-height:42px;padding:6px 10px;border:1px solid var(--borde);border-radius:9px;background:#fff;color:var(--tinta)}
+.turno-card{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.turno-card .gr{font:800 30px/1.1 var(--titulo);text-transform:uppercase}
+button.b.gigante{min-height:64px;font-size:22px;padding:8px 26px;font-family:var(--titulo);text-transform:uppercase;letter-spacing:.5px}
+button.b.bien{background:var(--ok);border-color:#1f6e30;color:#fff;font-weight:800}
+.fila-m{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid #eee}
+.fila-m:last-child{border-bottom:0}
+.codigo{font:800 44px/1 var(--titulo);letter-spacing:6px;background:#fff;border:2px dashed var(--acento2);border-radius:12px;padding:8px 18px;display:inline-block}
+.linea{border-left:6px solid var(--acento);}
+.punto-g{width:12px;height:12px;border-radius:50%;display:inline-block;background:#bbb}
+.punto-g.on{background:#4caf60}
+.alertas .aviso{margin:4px 0}
+.e-Recibida{background:#dbe8f7;color:#1a4f8b}.e-Nueva-s{background:#fff3cf;color:var(--aviso)}
+.tit-sec{display:flex;align-items:baseline;gap:10px}.tit-sec h2{margin:14px 0 8px}.tit-sec .chico{margin-left:auto}
+@media(max-width:900px){.codigo{font-size:34px}}
+
+#resultado{position:fixed;bottom:14px;right:14px;width:min(430px,calc(100vw - 28px));z-index:70;pointer-events:none;display:flex;flex-direction:column-reverse}
+#resultado .aviso{pointer-events:auto;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.btn-salir{all:unset;cursor:pointer;font-size:13px;padding:6px 12px;border:1px solid var(--base3);border-radius:8px;color:#d6dccf}
+@media(max-width:900px){#resultado{bottom:70px}}
+</style>
+</head>
+<body>
+<div class="login oculto" id="pantallaLogin">
+  <div class="caja">
+    <div class="logo"><div class="m">M</div><div class="n">Taquería Los Metates</div><div class="c">Panel de la dueña · Tepic, Nayarit</div></div>
+    <div id="lgCargando"><p class="suave" style="text-align:center">Conectando…</p></div>
+    <div id="lgConfig" class="oculto"><div class="aviso mal">Esta página todavía no está conectada a la base de datos. Falta llenar el archivo <b>config-pos.js</b> con la dirección del proyecto de Supabase y su llave pública (ver el LEEME).</div></div>
+    <div id="lgCrear" class="oculto">
+      <h3 style="margin-top:0">Primera vez: crea tu contraseña</h3>
+      <p class="chico suave">Esta contraseña es solo tuya: con ella abres el turno, ves las comandas y cobras. Se pide una sola vez el <b>código de instalación</b> (la palabra que quedó escrita en el archivo SQL).</p>
+      <label class="et" for="cInst">Código de instalación</label><input type="password" id="cInst" autocomplete="off">
+      <label class="et" for="cClave">Contraseña (mínimo 6)</label><input type="password" id="cClave" autocomplete="new-password">
+      <label class="et" for="cClave2">Repite la contraseña</label><input type="password" id="cClave2" autocomplete="new-password">
+      <div class="aviso mal oculto" id="errCrear"></div>
+      <button class="b prim" style="width:100%;margin-top:12px" id="bCrear">Crear contraseña y entrar</button>
+    </div>
+    <div id="lgEntrar" class="oculto">
+      <h3 style="margin-top:0">Entrar</h3>
+      <label class="et" for="eClave">Contraseña de la dueña</label><input type="password" id="eClave" autocomplete="current-password">
+      <div class="aviso mal oculto" id="errD"></div>
+      <button class="b prim" style="width:100%;margin-top:12px" id="bEntrarD">Entrar</button>
+    </div>
+    <p class="chico suave" style="text-align:center;margin:16px 0 0"><b>Para:</b> Taquería Los Metates · <b>Entrega:</b> Claude, por encargo de Miguel Pérez · Panel de la dueña v1.0</p>
+  </div>
+</div>
+
+<div class="marco oculto" id="marco">
+  <aside class="lado" id="lado"></aside>
+  <div class="contenido">
+    <header class="cab">
+      <div class="crece"><h1 id="cabTit">Panel</h1><div class="sub" id="cabSub"></div></div>
+      <div class="pastilla"><span class="punto" id="pRed"></span><span id="tRed">En línea</span></div>
+      <div class="pastilla"><span class="punto av" id="pTurno"></span><span id="tTurno">Turno cerrado</span></div>
+      <div class="pastilla"><span class="punto" id="pImp"></span><span id="tImp">Impresión</span></div>
+      <div class="pastilla"><span id="tHoy">0 comandas hoy</span></div>
+      <button class="btn-salir" id="bSalir">Salir</button>
+    </header>
+    <main>
+      <div id="avisoStorage" class="aviso mal oculto">Este navegador no deja guardar datos en este aparato (modo privado o archivo bloqueado). Lo que ya está en el servidor no se pierde, pero lo de la impresión sí.</div>
+      <section id="v-panel" class="vista"></section>
+      <section id="v-cuentas" class="vista oculto"></section>
+      <section id="v-historial" class="vista oculto"></section>
+      <section id="v-impresion" class="vista oculto"></section>
+      <section id="v-reglas" class="vista oculto"></section>
+    </main>
+    <footer class="pie"><b>Para:</b> Taquería Los Metates · <b>Entrega:</b> Claude, por encargo de Miguel Pérez, <span id="fechaEntrega"></span> · <b>Qué sigue:</b> abrir el turno con la MP58C6 real y probar con las meseras · Panel de la dueña v1.0</footer>
+  </div>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+<div id="resultado"></div>
+
+<script src="config-pos.js"></script>
+<script>
+'use strict';
+const VERSION = 'Panel de la dueña 1.0';
+const BASE = {"negocio":"Taquería Los Metates","ciudad":"Tepic","mesas":["1","2","3","4","5","6","7","8"],"categorias":["Tacos","Quesadillas","Vampiros","Burros","Pellizcadas","Sincronizadas","Extras","Bebidas"],"productos":[{"id":"t-taco","nombre":"Tacos","cat":"Tacos","precio":32,"desc":"Maíz o harina; asada, chorizo o mixto.","activo":true,"opciones":[{"clave":"tortilla","nombre":"Tortilla","tipo":"una","valores":[{"v":"maiz","nombre":"De maíz"},{"v":"harina","nombre":"De harina"}],"pred":"maiz"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"pepino","nombre":"Sin pepino"},{"v":"rabanos","nombre":"Sin rábanos"},{"v":"limon","nombre":"Sin limón"}],"pred":[]},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"En el taco"},{"v":"aparte","nombre":"Aparte"}],"pred":"aparte"}],"combinaciones":[{"cuando":{"tortilla":"maiz","carne":"asada"},"precio":32},{"cuando":{"tortilla":"maiz","carne":"chorizo"},"precio":35},{"cuando":{"tortilla":"maiz","carne":"mixto"},"precio":35},{"cuando":{"tortilla":"harina","carne":"asada"},"precio":45},{"cuando":{"tortilla":"harina","carne":"chorizo"},"precio":50},{"cuando":{"tortilla":"harina","carne":"mixto"},"precio":50}],"desde":true,"admiteExtras":true},{"id":"t-nayar","nombre":"Taco Nayar","cat":"Tacos","precio":95,"desc":"Tortilla grande.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"pepino","nombre":"Sin pepino"},{"v":"rabanos","nombre":"Sin rábanos"},{"v":"limon","nombre":"Sin limón"}],"pred":[]},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"En el taco"},{"v":"aparte","nombre":"Aparte"}],"pred":"aparte"}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"q-quesadilla","nombre":"Quesadillas","cat":"Quesadillas","precio":70,"desc":"Maíz o harina; asada, chorizo o mixta.","activo":true,"opciones":[{"clave":"tortilla","nombre":"Tortilla","tipo":"una","valores":[{"v":"maiz","nombre":"De maíz"},{"v":"harina","nombre":"De harina"}],"pred":"maiz"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixta","nombre":"Mixta"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"tortilla":"maiz","carne":"asada"},"precio":70},{"cuando":{"tortilla":"maiz","carne":"chorizo"},"precio":75},{"cuando":{"tortilla":"maiz","carne":"mixta"},"precio":75},{"cuando":{"tortilla":"harina","carne":"asada"},"precio":75},{"cuando":{"tortilla":"harina","carne":"chorizo"},"precio":80},{"cuando":{"tortilla":"harina","carne":"mixta"},"precio":80}],"desde":true,"admiteExtras":true},{"id":"qm-natural","nombre":"Quesadilla de maíz natural","cat":"Quesadillas","precio":50,"desc":"","activo":true,"opciones":[{"clave":"tortilla","nombre":"Tortilla","tipo":"una","valores":[{"v":"maiz","nombre":"De maíz"},{"v":"harina","nombre":"De harina"}],"pred":"maiz"}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"q-metate","nombre":"Quesadilla Metate","cat":"Quesadillas","precio":130,"desc":"Tortilla grande con costra de queso, carne a elegir y frijol.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"carne":"asada"},"precio":130},{"cuando":{"carne":"chorizo"},"precio":130},{"cuando":{"carne":"mixto"},"precio":140}],"desde":true,"admiteExtras":true},{"id":"v-vampiro","nombre":"Vampiro","cat":"Vampiros","precio":55,"desc":"Con o sin queso; asada, chorizo o mixto.","activo":true,"opciones":[{"clave":"queso","nombre":"Queso","tipo":"una","valores":[{"v":"sin","nombre":"Sin queso"},{"v":"con","nombre":"Con queso"}],"pred":"sin"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"queso":"sin","carne":"asada"},"precio":55},{"cuando":{"queso":"sin","carne":"chorizo"},"precio":60},{"cuando":{"queso":"sin","carne":"mixto"},"precio":60},{"cuando":{"queso":"con","carne":"asada"},"precio":60},{"cuando":{"queso":"con","carne":"chorizo"},"precio":65},{"cuando":{"queso":"con","carne":"mixto"},"precio":65}],"desde":false,"admiteExtras":true},{"id":"b-metate","nombre":"Burro Metate","cat":"Burros","precio":150,"desc":"Costra de queso, carne al carbón, arroz o frijol. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"ambos"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":10}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-metatito","nombre":"Burro Metatito","cat":"Burros","precio":83,"desc":"Chico. No lleva aderezo; agregarlo cuesta $20.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"ambos"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":5}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"sin","nombre":"Sin aderezo"},{"v":"suave","nombre":"Suave · chipotle","extra":20},{"v":"picante","nombre":"Picante · habanero","extra":20}],"pred":"sin"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-compostela","nombre":"Burro Compostela","cat":"Burros","precio":200,"desc":"Con chile relleno. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"ambos"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":10}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"chile-relleno","nombre":"Sin chile relleno"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-sanblas","nombre":"Burro San Blas","cat":"Burros","precio":240,"desc":"Camarón y carne, arroz, Philadelphia o aguacate. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"arroz"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"philadelphia","nombre":"Sin Philadelphia"},{"v":"aguacate","nombre":"Sin aguacate"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-bahia","nombre":"Burro Bahía","cat":"Burros","precio":270,"desc":"Solo camarón, Philadelphia, aguacate y arroz. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"philadelphia","nombre":"Sin Philadelphia"},{"v":"aguacate","nombre":"Sin aguacate"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-tepic","nombre":"Burro Tepic","cat":"Burros","precio":235,"desc":"Philadelphia y carne a elegir. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":10}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"philadelphia","nombre":"Sin Philadelphia"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-ixtlan","nombre":"Burro Ixtlán","cat":"Burros","precio":215,"desc":"Sin salsas: solo su aderezo a elegir.","activo":true,"opciones":[{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"salchicha-jumbo","nombre":"Sin salchicha jumbo"},{"v":"chorizo","nombre":"Sin chorizo"},{"v":"papas","nombre":"Sin papas"},{"v":"queso-para-nachos","nombre":"Sin queso para nachos"},{"v":"cheetos-flamin-hot","nombre":"Sin Cheetos Flamin Hot"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-xalisco","nombre":"Burro Xalisco","cat":"Burros","precio":240,"desc":"Jamón, torta de huevo, salchicha, asada. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"torta","nombre":"Torta de huevo","tipo":"una","valores":[{"v":"con","nombre":"Con torta de huevo"},{"v":"sin","nombre":"Sin torta de huevo"}],"pred":"con"},{"clave":"verdura","nombre":"Verdura","tipo":"una","valores":[{"v":"con","nombre":"Con verdura"},{"v":"sin","nombre":"Sin verdura"}],"pred":"con"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"jamon","nombre":"Sin jamón"},{"v":"salchicha-jumbo","nombre":"Sin salchicha jumbo"},{"v":"queso-amarillo","nombre":"Sin queso amarillo"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-nayar","nombre":"Burro Nayar","cat":"Burros","precio":690,"desc":"Todas las salsas, siempre aparte. Hasta 4 aderezos incluidos.","activo":true,"opciones":[{"clave":"aderezos","nombre":"Aderezos (4 incluidos)","tipo":"una","valores":[{"v":"2s2p","nombre":"2 suaves y 2 picantes"},{"v":"4s","nombre":"4 suaves"},{"v":"4p","nombre":"4 picantes"},{"v":"3s1p","nombre":"3 suaves y 1 picante"},{"v":"1s3p","nombre":"1 suave y 3 picantes"}],"pred":"2s2p"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"chiles-rellenos","nombre":"Sin chiles rellenos"},{"v":"philadelphia","nombre":"Sin Philadelphia"},{"v":"aguacate","nombre":"Sin aguacate"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"p-pellizcada","nombre":"Pellizcadas","cat":"Pellizcadas","precio":55,"desc":"Chica o grande; asada, chorizo o mixta.","activo":true,"opciones":[{"clave":"tamano","nombre":"Tamaño","tipo":"una","valores":[{"v":"chica","nombre":"Chica"},{"v":"grande","nombre":"Grande"}],"pred":"chica"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"tamano":"chica","carne":"asada"},"precio":55},{"cuando":{"tamano":"chica","carne":"chorizo"},"precio":55},{"cuando":{"tamano":"chica","carne":"mixto"},"precio":60},{"cuando":{"tamano":"grande","carne":"asada"},"precio":85},{"cuando":{"tamano":"grande","carne":"chorizo"},"precio":85},{"cuando":{"tamano":"grande","carne":"mixto"},"precio":90}],"desde":true,"admiteExtras":true},{"id":"s-metate","nombre":"Sincronizada Metate","cat":"Sincronizadas","precio":180,"desc":"2 tortillas grandes, costra de queso, frijol y carne.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"carne":"asada"},"precio":180},{"cuando":{"carne":"chorizo"},"precio":180},{"cuando":{"carne":"mixto"},"precio":190}],"desde":true,"admiteExtras":true},{"id":"s-nayar","nombre":"Sincronizada Nayar","cat":"Sincronizadas","precio":370,"desc":"Base de guacamole, carne a elegir, bañada con aderezo.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"carne":"asada"},"precio":370},{"cuando":{"carne":"chorizo"},"precio":370},{"cuando":{"carne":"mixto"},"precio":380}],"desde":true,"admiteExtras":true},{"id":"ex-aderezo","nombre":"Aderezo extra","cat":"Extras","precio":20,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-guacamole","nombre":"Orden de guacamole","cat":"Extras","precio":80,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-cebollita","nombre":"Orden de cebollita guisada","cat":"Extras","precio":40,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-cebollita-media","nombre":"1/2 orden de cebollita guisada","cat":"Extras","precio":25,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-chorizo","nombre":"Pieza de chorizo","cat":"Extras","precio":40,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-tortilla","nombre":"Tortilla extra","cat":"Extras","precio":5,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-agua","nombre":"Agua fresca 1/2 L","cat":"Bebidas","precio":25,"desc":"Del sabor del día.","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-agua-1l","nombre":"Agua fresca 1 L","cat":"Bebidas","precio":40,"desc":"Del sabor del día.","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-refresco","nombre":"Refresco","cat":"Bebidas","precio":30,"desc":"","activo":true,"opciones":[{"clave":"refresco","nombre":"Refresco","tipo":"una","valores":[{"v":"coca","nombre":"Coca-Cola"},{"v":"coca-zero","nombre":"Coca-Cola Zero"},{"v":"fresca","nombre":"Fresca"},{"v":"sprite","nombre":"Sprite"},{"v":"mundet","nombre":"Sidral Mundet"},{"v":"delaware","nombre":"Delaware Punch"},{"v":"fuze-durazno","nombre":"Fuze Tea durazno"},{"v":"fuze-limon","nombre":"Fuze Tea limón"}],"pred":"coca"}],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-jugo","nombre":"Jugo","cat":"Bebidas","precio":30,"desc":"","activo":true,"opciones":[{"clave":"jugo","nombre":"Jugo","tipo":"una","valores":[{"v":"durazno","nombre":"Durazno"},{"v":"manzana","nombre":"Manzana"}],"pred":"durazno"}],"combinaciones":[],"desde":false,"admiteExtras":false}],"estaciones":[{"id":"caja","numero":1,"nombre":"Caja / Mostrador","tipo":"caja","encendida":true,"descripcion":"Recibe la cuenta de cada comanda con precios y total. Las bebidas las sirve Caja / Mostrador.","recibeCategorias":["Bebidas"],"recibeProductos":[],"notas":{},"sumarPorNota":false},{"id":"tortillera","numero":2,"nombre":"Tortillera","tipo":"prep","encendida":true,"descripcion":"Surte las tortillas a Burrero 1 y Burrero 2.","recibeCategorias":["Burros"],"recibeProductos":[],"notas":{},"sumarPorNota":false},{"id":"cocina","numero":3,"nombre":"Cocina","tipo":"prep","encendida":true,"descripcion":"Trae los ingredientes de los burros, solo de los burros.","recibeCategorias":["Burros"],"recibeProductos":[],"notas":{},"sumarPorNota":false},{"id":"burrero1","numero":4,"nombre":"Burrero 1","tipo":"burrero","encendida":true,"descripcion":"Arma los burros. Hace equipo con 2 meseras.","recibeCategorias":["Burros"],"recibeProductos":[],"notas":{},"sumarPorNota":false},{"id":"burrero2","numero":5,"nombre":"Burrero 2","tipo":"burrero","encendida":true,"descripcion":"Arma los burros. Hace equipo con 2 meseras.","recibeCategorias":["Burros"],"recibeProductos":[],"notas":{},"sumarPorNota":false}],"extras":[{"id":"aderezo","nombre":"Aderezo extra","precio":20},{"id":"guacamole","nombre":"Guacamole","precio":80},{"id":"cebollita","nombre":"Cebollita guisada","precio":40},{"id":"cebollita-media","nombre":"1/2 orden de cebollita","precio":25},{"id":"chorizo","nombre":"Pieza de chorizo","precio":40},{"id":"tortilla","nombre":"Tortilla extra","precio":5}],"carta":{"fuente":"taqueria-los-metates-pedidos.html (enviado por Miguel el 12-dic-2026)","nota":"Precios y opciones tal como vienen en esa página."}};
+const CP850 = {"Ç":128,"ü":129,"é":130,"â":131,"ä":132,"à":133,"å":134,"ç":135,"ê":136,"ë":137,"è":138,"ï":139,"î":140,"ì":141,"Ä":142,"Å":143,"É":144,"æ":145,"Æ":146,"ô":147,"ö":148,"ò":149,"û":150,"ù":151,"ÿ":152,"Ö":153,"Ü":154,"ø":155,"£":156,"Ø":157,"×":158,"ƒ":159,"á":160,"í":161,"ó":162,"ú":163,"ñ":164,"Ñ":165,"ª":166,"º":167,"¿":168,"®":169,"¬":170,"½":171,"¼":172,"¡":173,"«":174,"»":175,"░":176,"▒":177,"▓":178,"│":179,"┤":180,"Á":181,"Â":182,"À":183,"©":184,"╣":185,"║":186,"╗":187,"╝":188,"¢":189,"¥":190,"┐":191,"└":192,"┴":193,"┬":194,"├":195,"─":196,"┼":197,"ã":198,"Ã":199,"╚":200,"╔":201,"╩":202,"╦":203,"╠":204,"═":205,"╬":206,"¤":207,"ð":208,"Ð":209,"Ê":210,"Ë":211,"È":212,"ı":213,"Í":214,"Î":215,"Ï":216,"┘":217,"┌":218,"█":219,"▄":220,"¦":221,"Ì":222,"▀":223,"Ó":224,"ß":225,"Ô":226,"Ò":227,"õ":228,"Õ":229,"µ":230,"þ":231,"Þ":232,"Ú":233,"Û":234,"Ù":235,"ý":236,"Ý":237,"¯":238,"´":239,"­":240,"±":241,"‗":242,"¾":243,"¶":244,"§":245,"÷":246,"¸":247,"°":248,"¨":249,"·":250,"¹":251,"³":252,"²":253,"■":254," ":255};
+/* =====================================================================
+   Utilidades y reglas de precio (iguales en la mesera y en la dueña)
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const r2 = n => Math.round(n * 100) / 100;
+const p2 = n => String(n).padStart(2, '0');
+const iso = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+const hoyStr = () => iso().slice(0, 10);
+const aLocal = s => !s ? '' : (/(Z|[+-]\d\d(:?\d\d)?)$/.test(String(s)) ? iso(new Date(s)) : String(s));   // "2026-12-14T21:03:44+00:00" → hora de este aparato
+const horaDe = s => (String(s || '').match(/T(\d\d:\d\d)/) || [])[1] || '';
+const pesos = n => '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const monto2 = n => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const lista = x => Array.isArray(x) ? x : (x == null ? [] : [x]);
+const sinAcentoTxt = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/º/g, 'o').replace(/[¿¡]/g, '');
+let lsOk = true;
+function leer(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { lsOk = false; return def; } }
+function guardar(k, v) { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { lsOk = false; return false; } }
+let OFFSET_SRV = 0;                                  // reloj del servidor − reloj de este aparato
+const ahoraSrv = () => Date.now() + OFFSET_SRV;
+function hace(ms) { const m = Math.max(0, Math.floor((ahoraSrv() - ms) / 60000)); return m < 1 ? 'Ahora' : m < 60 ? 'Hace ' + m + ' min' : 'Hace ' + Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; }
+const uuid4 = () => (crypto.randomUUID ? crypto.randomUUID() : ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
+
+const producto = id => CFG.productos.find(p => p.id === id) || null;
+const nomPers = n => n > 0 ? 'PERSONA ' + n : 'TODA LA MESA';
+const hayPersonas = items => lista(items).some(it => it.persona > 0);
+function porPersona(arr, f) {            // [[persona, [elementos]]]: 1, 2, 3… y al final "toda la mesa" (0)
+  f = f || (x => x); const m = new Map();
+  for (const x of arr) { const k = f(x).persona || 0; if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
+  return [...m.entries()].sort((a, b) => (a[0] || 1e9) - (b[0] || 1e9));
+}
+const eleccionesPred = p => { const e = {}; for (const o of lista(p.opciones)) e[o.clave] = o.tipo === 'una' ? o.pred : lista(o.pred).slice(); return e; };
+const tieneArmado = p => lista(p.opciones).length > 0 || (p.admiteExtras && CFG.extras.length > 0);
+const claveRen = r => r.pid + '|' + JSON.stringify(r.elecciones) + '|' + r.extras.slice().sort().join(',') + '|' + r.nota + '|' + (r.persona || 0);
+
+/* Precio de un renglón (misma regla que la central: Precio-Renglon) */
+function precioRenglon(p, elec, extrasIn) {
+  elec = elec || {};
+  const sel = {}, mods = [], cargos = []; let suma = 0;
+  for (const o of lista(p.opciones)) {
+    const vals = lista(o.valores);
+    if (o.tipo === 'una') {
+      const v = elec[o.clave] || o.pred;
+      const val = vals.find(x => x.v === v);
+      if (!val) return { ok: false, error: 'Opción no válida en ' + p.nombre + ': ' + o.nombre };
+      sel[o.clave] = v; mods.push(o.nombre + ': ' + val.nombre);
+      const ex = Number(val.extra) || 0; if (ex > 0) { suma += ex; cargos.push({ nombre: val.nombre, monto: ex }); }
+    } else {
+      const elegidos = (o.clave in elec) ? lista(elec[o.clave]) : lista(o.pred);
+      const lst = [], nombres = [];
+      for (const y of elegidos) {
+        if (lst.includes(y)) continue;
+        const val = vals.find(x => x.v === y);
+        if (!val) return { ok: false, error: 'Opción no válida en ' + p.nombre + ': ' + o.nombre };
+        lst.push(y); nombres.push(val.nombre);
+        const ex = Number(val.extra) || 0; if (ex > 0) { suma += ex; cargos.push({ nombre: val.nombre, monto: ex }); }
+      }
+      sel[o.clave] = lst; if (nombres.length) mods.push(o.nombre + ': ' + nombres.join(', '));
+    }
+  }
+  let base = Number(p.precio) || 0;
+  for (const cb of lista(p.combinaciones)) { if (Object.keys(cb.cuando).every(k => String(sel[k]) === String(cb.cuando[k]))) { base = Number(cb.precio); break; } }
+  const exLista = [];
+  for (const y of lista(extrasIn)) {
+    if (!y || exLista.includes(y)) continue;
+    if (!p.admiteExtras) return { ok: false, error: p.nombre + ' no lleva extras' };
+    const x = CFG.extras.find(e => e.id === y);
+    if (!x) return { ok: false, error: 'Extra no válido: ' + y };
+    if (exLista.length >= 10) break;
+    exLista.push(y); suma += Number(x.precio); mods.push('+ ' + x.nombre); cargos.push({ nombre: x.nombre, monto: Number(x.precio) });
+  }
+  return { ok: true, unit: r2(base + suma), mods, cargos, elecciones: sel, extras: exLista };
+}
+
+/* =====================================================================
+   Conexión con Supabase. Sin bibliotecas de terceros: solo fetch.
+   Cada función de la base se llama por https://<proyecto>.supabase.co/rest/v1/rpc/<función>
+   con la llave pública (la "anon" / "publishable", que es pública por diseño).
+   ===================================================================== */
+const MT = window.METATES || {};
+const API = String(MT.url || '').trim().replace(/\/+$/, '');
+const LLAVE = String(MT.key || '').trim();
+const CONFIG_OK = (/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(API) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(API)) && LLAVE.length >= 20 && !/PEGA/i.test(LLAVE + API);
+class ErrRed extends Error { constructor(m, http) { super(m); this.red = !http; this.http = http || 0; } }
+async function rpc(fn, p, ms) {
+  const h = { 'Content-Type': 'application/json', apikey: LLAVE };
+  if (/^eyJ/.test(LLAVE)) h.Authorization = 'Bearer ' + LLAVE;      // llave anterior (JWT); la nueva "sb_publishable_…" solo va en apikey
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms || 12000);
+  let r;
+  try { r = await fetch(API + '/rest/v1/rpc/' + fn, { method: 'POST', headers: h, body: JSON.stringify({ p: p || {} }), signal: ctl.signal }); }
+  catch (e) { throw new ErrRed(e.name === 'AbortError' ? 'Tardó demasiado en responder' : 'Sin conexión'); }
+  finally { clearTimeout(to); }
+  let j = null; try { j = await r.json(); } catch (e) { /* respuesta vacía */ }
+  if (!r.ok) {
+    const m = (j && (j.message || j.hint)) || ('Error ' + r.status);
+    throw new ErrRed(r.status === 404 ? 'Falta correr el archivo SQL en Supabase (no existe la función ' + fn + ').' : r.status === 401 || r.status === 403 ? 'La llave pública de config-pos.js no es válida para este proyecto.' : m, r.status);
+  }
+  return j;
+}
+
+/* =====================================================================
+   Datos guardados en este aparato (localStorage). La verdad de las comandas está en Supabase;
+   aquí solo se guarda lo propio de esta laptop: qué ticket salió, la impresora, las reglas de estaciones.
+   ===================================================================== */
+const LSK = { cfg: 'dm.cfg.v1', ped: 'dm.pedidos.v1', tk: 'dm.tickets.v1', cont: 'dm.cont.v1', pref: 'dm.pref.v1', ses: 'dm.ses.v1', acc: 'dm.acc.v1' };
+function armarCfg(saved) {
+  const c = clone(BASE);
+  c.estaciones.forEach(e => { e.recibeCategorias = lista(e.recibeCategorias); e.recibeProductos = lista(e.recibeProductos); e.notas = e.notas || {}; e.encendida = e.encendida !== false; });
+  c.pieCuenta = c.pieCuenta || '';
+  if (saved) {
+    for (const s of lista(saved.estaciones)) { const e = c.estaciones.find(x => x.id === s.id); if (e) { if (s.nombre) e.nombre = s.nombre; e.encendida = s.encendida !== false; e.recibeCategorias = lista(s.recibeCategorias); e.recibeProductos = lista(s.recibeProductos); } }
+    if (typeof saved.pieCuenta === 'string') c.pieCuenta = saved.pieCuenta;
+  }
+  return c;
+}
+function guardarCfg() { guardar(LSK.cfg, { estaciones: CFG.estaciones.map(e => ({ id: e.id, nombre: e.nombre, encendida: e.encendida, recibeCategorias: e.recibeCategorias, recibeProductos: e.recibeProductos })), pieCuenta: CFG.pieCuenta }); }
+const defMetodo = () => navigator.bluetooth ? 'ble' : ('serial' in navigator ? 'serial' : 'ventana');
+let CFG = armarCfg(leer(LSK.cfg, null));
+let PEDIDOS = leer(LSK.ped, []);
+let TICKETS = leer(LSK.tk, []);
+let CONT = leer(LSK.cont, null);
+let ACC = leer(LSK.acc, []);                      // acciones pendientes de mandar al servidor (impresa, lista, cobrar…)
+let PREF = Object.assign({ metodo: defMetodo(), auto: true, sinAcentos: false, imprimeAqui: {}, slot: {}, baudios: 9600, bleVel: 'segura', bleNombre: {}, bleId: {}, sonido: true }, leer(LSK.pref, {}));
+PREF.bleNombre = PREF.bleNombre || {}; PREF.bleId = PREF.bleId || {};
+const guardarPref = () => guardar(LSK.pref, PREF);
+function guardarDatos() {
+  if (PEDIDOS.length > 400) PEDIDOS = PEDIDOS.slice(-400);
+  if (TICKETS.length > 1200) TICKETS = TICKETS.slice(-1200);
+  guardar(LSK.ped, PEDIDOS); guardar(LSK.tk, TICKETS);
+  if (!lsOk) { const a = $('avisoStorage'); if (a) a.classList.remove('oculto'); }
+}
+function contadores() { const h = hoyStr(); if (!CONT || CONT.fecha !== h) { CONT = { fecha: h, est: {} }; guardar(LSK.cont, CONT); } return CONT; }
+function siguienteNumero(id) { const c = contadores(); c.est[id] = (c.est[id] || 0) + 1; guardar(LSK.cont, c); return c.est[id]; }
+const uid = () => { const a = new Uint8Array(6); crypto.getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); };
+function fmtHora(s) { const d = new Date(s); return `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${p2(d.getFullYear() % 100)} ${p2(d.getHours())}:${p2(d.getMinutes())}`; }
+const hhmm = s => s ? new Date(s).toTimeString().slice(0, 5) : '';
+
+const estacion = id => CFG.estaciones.find(e => e.id === id) || null;
+const estCaja = () => CFG.estaciones.find(e => e.tipo === 'caja') || null;
+const recibe = (e, p) => e.recibeProductos.includes(p.id) || !!(p.cat && e.recibeCategorias.includes(p.cat));
+const ticket = id => TICKETS.find(t => t.id === id) || null;
+const pedidoId = id => PEDIDOS.find(p => p.id === id) || null;
+
+/* Bitácora para diagnóstico (se puede copiar y pegar en el chat) */
+const BIT = [], T0 = Date.now();
+function log(m) { BIT.push(((Date.now() - T0) / 1000).toFixed(1) + 's  ' + m); if (BIT.length > 300) BIT.shift(); if ($('diag')) $('diag').textContent = textoDiag(); }
+function textoDiag() {
+  const ua = navigator.userAgent, chrome = (ua.match(/Chrome\/([\d.]+)/) || [])[1] || 'no';
+  return [VERSION, 'Página: ' + location.protocol + '//' + (location.host || '(archivo local)') + '  contexto seguro: ' + window.isSecureContext, 'Servidor: ' + (API || '(sin configurar)') + '  en línea: ' + ONLINE + (ERR_SERV ? '  error: ' + ERR_SERV : ''),
+    'Chrome: ' + chrome + '  Windows: ' + /Windows/i.test(ua), 'Web Serial: ' + ('serial' in navigator) + '  Compartir: ' + ('share' in navigator), 'Bluetooth BLE: ' + !!navigator.bluetooth + '  getDevices: ' + !!(navigator.bluetooth && navigator.bluetooth.getDevices) + '  conectadas: ' + ['A', 'B'].map(s => s + '=' + (BLE[s] ? BLE[s].nombre : 'no')).join(' '),
+    'Método: ' + PREF.metodo, 'Acciones por mandar: ' + ACC.length + '  Tickets pendientes: ' + pendientesHoy().length, 'UA: ' + ua, '--- bitácora ---'].concat(BIT).join('\n');
+}
+
+const ANCHO = 32;
+const R = (t, f = '') => ({ t: String(t), f });
+const linea = (c = '-') => c.repeat(ANCHO);
+function partir(t, ancho, sangria = '') {
+  t = t == null ? '' : String(t);
+  if (t.length <= ancho) return [t];
+  const out = []; let lead = '';
+  const m = t.match(/^( +)/); if (m) { lead = m[1]; t = t.slice(lead.length); }
+  if (lead.length >= ancho - 4) lead = '';
+  if (sangria.length >= ancho - 4) sangria = '';
+  let ln = lead, vacia = true;
+  for (let w of t.split(' ')) {
+    if (w === '') continue;
+    while (w.length > ancho - ln.length - (vacia ? 0 : 1)) {
+      if (!vacia) { out.push(ln); ln = sangria; vacia = true; continue; }
+      const cabe = ancho - ln.length;
+      out.push(ln + w.slice(0, cabe)); w = w.slice(cabe); ln = sangria;
+    }
+    if (vacia) { ln += w; vacia = false; } else ln += ' ' + w;
+  }
+  if (!vacia || out.length === 0) out.push(ln);
+  return out;
+}
+function conPrecio(izq, monto) {
+  const der = monto2(monto), res = [];
+  if (izq.length + 1 + der.length <= ANCHO) res.push(izq + ' '.repeat(ANCHO - izq.length - der.length) + der);
+  else { partir(izq, ANCHO, '    ').forEach(l => res.push(l)); res.push(' '.repeat(ANCHO - der.length) + der); }
+  return res;
+}
+function notaGeneralRengs(c, nota) { if (nota) { c.push(R(linea())); partir('NOTA: ' + nota, ANCHO, '      ').forEach(l => c.push(R(l, 'b'))); } }
+
+function cuerpoCaja(items, eCaja, notaGeneral, pagada, entrega) {
+  const c = [R(pagada ? 'CUENTA (YA PAGADA)' : 'CUENTA (por cobrar)', 'b')];
+  if (entrega && (entrega.calle || entrega.telefono)) {
+    c.push(R('ENTREGA A DOMICILIO', 'b'));
+    [entrega.nombre && 'Cliente: ' + entrega.nombre, entrega.telefono && 'Tel: ' + entrega.telefono, entrega.calle, entrega.colonia && 'Col. ' + entrega.colonia, entrega.referencia && 'Ref: ' + entrega.referencia].filter(Boolean).forEach(t => partir(t, ANCHO, '  ').forEach(l => c.push(R(l))));
+    c.push(R(linea()));
+  } let total = 0; const mostrador = [];
+  const conPers = hayPersonas(items), grupos = conPers ? porPersona(items) : [[0, items]];
+  for (const [per, its] of grupos) {
+    if (conPers) c.push(R(nomPers(per), 'b'));
+    let sub = 0;
+    for (const it of its) {
+      const imp = it.precio * it.qty; total += imp; sub += imp;
+      conPrecio(it.qty + ' x ' + it.nombre, imp).forEach(l => c.push(R(l)));
+      it.mods.forEach(m => partir('   ' + m, ANCHO, '     ').forEach(l => c.push(R(l))));
+      lista(it.cargos).forEach(cg => c.push(R('   (incluye ' + cg.nombre + ' +$' + Math.round(cg.monto) + ')')));
+      if (it.nota) partir('   Nota: ' + it.nota, ANCHO, '     ').forEach(l => c.push(R(l)));
+      const p = producto(it.pid); if (p && recibe(eCaja, p)) mostrador.push(it);
+    }
+    if (conPers) conPrecio('   Subtotal', sub).forEach(l => c.push(R(l)));
+  }
+  c.push(R(linea()));
+  conPrecio('TOTAL', total).forEach(l => c.push(R(l, 'b')));
+  if (mostrador.length) {
+    c.push(R(linea())); c.push(R('LO SIRVE ESTA ESTACIÓN:', 'b'));
+    for (const it of mostrador) { c.push(R(it.qty + ' x ' + it.nombre + (it.persona > 0 ? '  (P' + it.persona + ')' : ''))); it.mods.forEach(m => partir('   * ' + m, ANCHO, '     ').forEach(l => c.push(R(l)))); const nota = (eCaja.notas || {})[it.pid]; if (nota) c.push(R('   > ' + nota)); }
+  }
+  notaGeneralRengs(c, notaGeneral);
+  return c;
+}
+function cuerpoPrep(lineas, est, notaGeneral) {
+  const c = [], suma = new Map();
+  const conPers = hayPersonas(lineas.map(x => x.item)), grupos = conPers ? porPersona(lineas, x => x.item) : [[0, lineas]];
+  for (const [per, ls] of grupos) {
+    if (conPers) c.push(R(nomPers(per), 'b'));
+    for (const x of ls) {
+      const it = x.item;
+      c.push(R(it.qty + ' x ' + it.nombre, 'b'));
+      it.mods.forEach(m => partir('   * ' + m, ANCHO, '     ').forEach(l => c.push(R(l))));
+      if (it.nota) partir('   Nota: ' + it.nota, ANCHO, '     ').forEach(l => c.push(R(l)));
+      const nota = (est.notas || {})[it.pid]; if (nota) partir('   > ' + nota, ANCHO, '     ').forEach(l => c.push(R(l)));
+      if (x.burrero) c.push(R('   > Llevar al ' + x.burrero.toUpperCase(), 'b'));
+      const k = nota || it.nombre; suma.set(k, (suma.get(k) || 0) + it.qty);
+    }
+  }
+  if (est.sumarPorNota && suma.size) { c.push(R(linea())); c.push(R('TOTAL:', 'b')); for (const [k, v] of suma) partir(v + ' ' + k.toUpperCase(), ANCHO, '   ').forEach(l => c.push(R(l, 'b'))); }
+  notaGeneralRengs(c, notaGeneral);
+  return c;
+}
+function cuerpoBurrero(lineas, est, notaGeneral) {
+  const c = []; let totalU = 0; for (const x of lineas) totalU += x.item.qty;
+  let k = 0;
+  for (const x of lineas) {
+    const it = x.item;
+    for (let i = 1; i <= it.qty; i++) {
+      k++;
+      partir(k + ' de ' + totalU + ' · ' + it.nombre, ANCHO, '   ').forEach(l => c.push(R(l, 'b')));
+      if (it.persona > 0) c.push(R('  ' + nomPers(it.persona), 'b'));
+      it.mods.forEach(m => partir('  ' + m, ANCHO, '    ').forEach(l => c.push(R(l))));
+      if (it.nota) partir('  Nota: ' + it.nota, ANCHO, '        ').forEach(l => c.push(R(l)));
+      const nota = (est.notas || {})[it.pid]; if (nota) c.push(R('  > ' + nota));
+    }
+  }
+  notaGeneralRengs(c, notaGeneral);
+  return c;
+}
+function armarRenglones(tk) {
+  const dest = estacion(tk.destino), nomDest = dest ? dest.nombre : tk.destino;
+  const r = [R(linea('=')), R(CFG.negocio.toUpperCase(), 'cb'), R(nomDest.toUpperCase(), 'cg'), R(linea('='))];
+  lista(tk.marcas).concat(tk.veces > 1 ? ['REIMPRESIÓN #' + tk.veces] : []).forEach(m => r.push(R('** ' + m + ' **', 'cb')));
+  if (tk.mesa) r.push(R('MESA ' + tk.mesa, 'g'));
+  if (tk.folio) r.push(R('FOLIO: ' + tk.folio));
+  const linMes = tk.mesera ? 'MESERA: ' + tk.mesera : '', hora = fmtHora(tk.hora);
+  if (linMes.length + 1 + hora.length <= ANCHO) r.push(R(linMes + ' '.repeat(ANCHO - linMes.length - hora.length) + hora)); else { r.push(R(linMes)); r.push(R(hora)); }
+  r.push(R(linea()));
+  lista(tk.cuerpo).forEach(x => r.push(x));
+  r.push(R(linea()));
+  if (tk.origen && tk.origen !== tk.destino) { const o = estacion(tk.origen); r.push(R('LLEVAR A ' + (o ? o.nombre.toUpperCase() : tk.origen), 'b')); }
+  r.push(R(nomDest.toUpperCase() + ' N.º ' + String(tk.n).padStart(3, '0')));
+  return r;
+}
+const renglonesDe = tk => tk.fijos || armarRenglones(tk);
+
+/* Vista previa (lo que se ve en pantalla) */
+function textoVista(rengs) {
+  const out = [];
+  for (const x of rengs) {
+    const ancho = x.f.includes('g') ? 16 : ANCHO;
+    for (const l of partir(x.t, ancho)) {
+      let t = l;
+      if (x.f.includes('c')) { const pad = Math.floor((ancho - t.length) / 2); if (pad > 0) t = ' '.repeat(pad) + t; }
+      if (x.f.includes('g')) t = t.split('').join(' ');
+      out.push(t);
+    }
+  }
+  return out.join('\n');
+}
+/* Texto plano (RawBT "texto", compartir): sin letra grande, centrado a 32 columnas */
+function textoPlano(rengs) {
+  const out = [];
+  for (const x of rengs) for (const l of partir(x.t, x.f.includes('g') ? 16 : ANCHO)) {
+    let t = l; if (x.f.includes('c')) { const pad = Math.floor((ANCHO - t.length) / 2); if (pad > 0) t = ' '.repeat(pad) + t; }
+    out.push(t);
+  }
+  return out.join('\n');
+}
+
+/* =====================================================================
+   Bytes ESC/POS (CP850, como la central): ESC @, ESC t 2, ESC a, ESC E, GS !, ESC d 4
+   ===================================================================== */
+function codificar(s, sinAc) {
+  if (sinAc) s = sinAcentoTxt(s);
+  const out = [];
+  for (const ch of s) {
+    const c = ch.codePointAt(0);
+    if (c < 32 || c === 127) { out.push(0x20); continue; }   // nunca bytes de control: lo que escribe un cliente no puede mandar comandos a la impresora
+    if (c < 128) { out.push(c); continue; }
+    if (CP850[ch] !== undefined) { out.push(CP850[ch]); continue; }
+    const base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    out.push(base && base.charCodeAt(0) < 128 ? base.charCodeAt(0) : 0x3F);
+  }
+  return out;
+}
+function bytesEscPos(rengs, sinAc) {
+  const b = [0x1B, 0x40, 0x1B, 0x74, 0x02];
+  for (const x of rengs) {
+    const f = x.f;
+    b.push(0x1B, 0x61, f.includes('c') ? 1 : 0, 0x1B, 0x45, f.includes('b') ? 1 : 0, 0x1D, 0x21, f.includes('g') ? 0x11 : 0);
+    for (const l of partir(x.t, f.includes('g') ? 16 : ANCHO)) b.push(...codificar(l, sinAc), 0x0A);
+  }
+  b.push(0x1D, 0x21, 0, 0x1B, 0x45, 0, 0x1B, 0x61, 0, 0x1B, 0x64, 0x04);
+  return b;
+}
+function bytesDe(tks) { const all = []; for (const t of tks) all.push(...bytesEscPos(renglonesDe(t), PREF.sinAcentos)); return new Uint8Array(all); }
+const SEP_TXT = '\n- - - - - corte - - - - -\n\n';
+const textoDe = tks => tks.map(t => textoPlano(renglonesDe(t))).join(SEP_TXT);
+function aBase64(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(s); }
+
+/* =====================================================================
+   Reparto por estación (Rutear / Elegir-Burrero de la central)
+   ===================================================================== */
+function elegirBurrero(p, m) {
+  const cand = CFG.estaciones.filter(e => e.tipo === 'burrero' && recibe(e, p));
+  if (!cand.length) return null;
+  const propio = (m && m.burrero) ? cand.find(e => e.id === m.burrero) : null;
+  if (propio && propio.encendida) return { id: propio.id, desviadoDe: null };
+  const enc = cand.find(e => e.encendida);
+  if (enc) return { id: enc.id, desviadoDe: propio ? propio.nombre : null };
+  if (propio) return { id: propio.id, desviadoDe: null };
+  return { id: cand[0].id, desviadoDe: null };
+}
+function rutear(ped) {
+  const alertas = [], porEst = new Map(), marcasEst = {};
+  const m = { burrero: ped.burrero };               // el equipo (Burrero 1 o 2) viene de la mesera, guardado en el servidor
+  const pagada = ped.origen === 'linea' && !!ped.cobro;
+  for (const it of ped.items) {
+    const p = producto(it.pid);
+    if (!p) { alertas.push(it.nombre + ' no está en la carta de esta página: solo aparece en la cuenta de caja'); continue; }
+    let destinos = 0;
+    const bur = elegirBurrero(p, m); const nomBur = bur ? estacion(bur.id).nombre : null;
+    for (const e of CFG.estaciones) {
+      if (e.tipo === 'caja') { if (recibe(e, p)) destinos++; continue; }
+      if (e.tipo === 'burrero') continue;
+      if (recibe(e, p)) { if (!porEst.has(e.id)) porEst.set(e.id, []); porEst.get(e.id).push({ item: it, burrero: nomBur }); destinos++; }
+    }
+    if (bur) {
+      if (!porEst.has(bur.id)) porEst.set(bur.id, []);
+      porEst.get(bur.id).push({ item: it, burrero: null });
+      if (bur.desviadoDe) { marcasEst[bur.id] = 'DESVIADO DE ' + bur.desviadoDe.toUpperCase(); alertas.push(bur.desviadoDe + ' está apagado: sus burros salen en ' + nomBur); }
+      destinos++;
+    }
+    if (destinos === 0) alertas.push(it.nombre + ' no tiene estación: solo aparece en la cuenta de caja');
+  }
+  const caja = estCaja(), tickets = [{ estacion: caja.id, cuerpo: cuerpoCaja(ped.items, caja, ped.nota, pagada, ped.entrega), marcas: [] }];
+  for (const [id, ls] of porEst) {
+    const e = estacion(id);
+    const cuerpo = e.tipo === 'burrero' ? cuerpoBurrero(ls, e, ped.nota) : cuerpoPrep(ls, e, ped.nota);
+    tickets.push({ estacion: id, cuerpo, marcas: marcasEst[id] ? [marcasEst[id]] : [] });
+    if (!e.encendida) alertas.push(e.nombre + ' está apagada: su ticket queda detenido');
+  }
+  return { tickets, alertas: [...new Set(alertas)] };
+}
+function productosSinEstacion() { return CFG.productos.filter(p => p.activo && !CFG.estaciones.some(e => recibe(e, p))).map(p => p.nombre); }
+function nuevoTicket(origen, destino, ped, cuerpo, marcas, tipo) {
+  const dest = estacion(destino);
+  const tk = { id: uid(), folio: ped.folio, mesa: ped.mesa, mesera: ped.mesera, hora: iso(), origen, destino, tipo, cuerpo, marcas: lista(marcas), n: siguienteNumero(destino), estado: (dest && !dest.encendida) ? 'Detenido' : 'Pendiente', enviadoEn: '', metodo: '' };
+  TICKETS.push(tk);
+  return tk;
+}
+
+/* =====================================================================
+   Comandas que llegan del servidor → comanda local + tickets por estación
+   ===================================================================== */
+function itemDeServidor(x, deLinea) {   // deLinea: el cliente de la página de pedidos vio y eligió esas opciones; el ticket repite sus mismas palabras
+  const base = { pid: x.pid, persona: parseInt(x.persona || 0, 10) || 0, qty: Math.max(1, parseInt(x.qty, 10) || 1), nota: String(x.nota || '').slice(0, 80) };
+  const p = producto(x.pid);
+  const respaldo = (motivo) => Object.assign(base, { nombre: x.nombre || x.pid, precio: Number(x.precio) || 0, mods: lista(x.mods), elecciones: {}, extras: [], cargos: [], desconocido: motivo });
+  if (!p) return respaldo('no está en la carta de esta página');
+  const pr = precioRenglon(p, x.elecciones, x.extras);
+  if (!pr.ok) return respaldo(pr.error);
+  const dif = x.precio != null && Math.abs(pr.unit - Number(x.precio)) > 0.009;
+  return Object.assign(base, { nombre: p.nombre, precio: pr.unit, mods: (deLinea && lista(x.mods).length) ? lista(x.mods).map(m => String(m).slice(0, 90)).slice(0, 14) : pr.mods, elecciones: pr.elecciones, extras: pr.extras, cargos: pr.cargos, difPrecio: dif });
+}
+function aplicarEstado(p, row) {
+  p.estado = row.estado === 'Cancelada' ? 'Cancelado' : 'Activo';
+  p.lista = row.lista_en ? aLocal(row.lista_en) : '';
+  p.cobro = row.cobro ? Object.assign({}, row.cobro, { hora: aLocal(row.cobro.hora || row.cobro.ts) }) : null;
+  p.cuentaPedida = row.cuenta_pedida_en ? aLocal(row.cuenta_pedida_en) : '';
+  p.impresaSrv = !!row.impresa_en;
+  p.srvAct = row.actualizada;
+}
+function pedidoDeFila(row) {
+  const items = lista(row.items).map(x => itemDeServidor(x, row.origen === 'linea'));
+  const total = r2(items.reduce((s, i) => s + i.precio * i.qty, 0));
+  const ped = { id: row.id, folio: row.folio, meseraId: row.mesera_id || 'linea', mesera: row.mesera_nombre, burrero: row.equipo ? 'burrero' + row.equipo : '', mesa: row.mesa, items, nota: row.nota || '', hora: aLocal(row.creada), origen: row.origen, prueba: false, tickets: [], total, totalMesera: Number(row.total_mesera), personas: row.personas || 0, alertas: [] };
+  ped.entrega = row.entrega || null;
+  aplicarEstado(ped, row);
+  if (Math.abs(total - ped.totalMesera) > 0.009) ped.alertas.push('El total que mandó ' + (row.origen === 'linea' ? 'el cliente' : 'la mesera') + ' (' + monto2(ped.totalMesera) + ') no coincide con la carta (' + monto2(total) + '). Se usó el precio de la carta.');
+  items.filter(i => i.desconocido).forEach(i => ped.alertas.push(i.nombre + ': ' + i.desconocido + '. Se usó el precio que mandó ' + (row.origen === 'linea' ? 'la página de pedidos' : 'la mesera') + '.'));
+  return ped;
+}
+function generarTickets(p, marcasExtra) {
+  const rut = rutear(p), tks = [];
+  const fijas = [];
+  if (p.origen === 'linea') { fijas.push('PEDIDO EN LÍNEA'); if (p.cobro) fijas.push('PAGADO · TRANSFERENCIA'); }
+  for (const t of rut.tickets) {
+    const tk = nuevoTicket(t.estacion, t.estacion, p, t.cuerpo, fijas.concat(lista(marcasExtra), t.marcas), 'comanda');
+    p.tickets.push(tk.id); tks.push(tk);
+  }
+  p.alertas = [...new Set(lista(p.alertas).concat(rut.alertas))];
+  guardarDatos(); log('tickets de ' + p.folio + ' mesa ' + p.mesa + ' ' + pesos(p.total) + ' → ' + tks.map(t => estacion(t.destino).nombre).join(', '));
+  return tks;
+}
+function pedidoDePrueba() {
+  const items = [], vistas = new Set();
+  for (const p of CFG.productos.filter(x => x.activo)) {
+    if (vistas.has(p.cat) || items.length >= 8) continue; vistas.add(p.cat);
+    const pr = precioRenglon(p, eleccionesPred(p), []); if (!pr.ok) continue;
+    items.push({ pid: p.id, nombre: p.nombre, persona: 0, qty: 1, nota: '', precio: pr.unit, mods: pr.mods, elecciones: pr.elecciones, extras: [], cargos: pr.cargos });
+  }
+  const n = PEDIDOS.filter(p => p.prueba).length + 1;
+  const ped = { id: 'prueba-' + uid(), folio: 'PRUEBA-' + String(n).padStart(3, '0'), meseraId: 'prueba', mesera: 'Prueba', burrero: 'burrero1', mesa: '1', items, nota: '', hora: iso(), origen: 'prueba', prueba: true, estado: 'Activo', lista: '', cobro: null, tickets: [], alertas: [], personas: 0, impresaSrv: true };
+  ped.total = r2(items.reduce((s, it) => s + it.precio * it.qty, 0)); ped.totalMesera = ped.total;
+  PEDIDOS.push(ped);
+  const tks = generarTickets(ped, ['PEDIDO DE PRUEBA']);
+  return { ok: true, ped, tickets: tks, alertas: ped.alertas };
+}
+
+/* =====================================================================
+   Cuentas por mesa, cobro, cancelación (la dueña manda; el servidor lo guarda y la mesera lo ve)
+   ===================================================================== */
+const pedidosAbiertos = mesa => PEDIDOS.filter(p => p.mesa === mesa && p.estado !== 'Cancelado' && !p.cobro);
+const mesasAbiertas = () => [...new Set(PEDIDOS.filter(p => p.estado !== 'Cancelado' && !p.cobro).map(p => p.mesa))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+function cuentaMesa(mesa) {
+  const peds = pedidosAbiertos(mesa), folios = [], meseras = [], todos = [];
+  let total = 0, prueba = false, desde = '', pedida = '';
+  for (const p of peds) {
+    folios.push(p.folio); if (p.mesera && !meseras.includes(p.mesera)) meseras.push(p.mesera);
+    if (p.prueba) prueba = true; if (!desde || p.hora < desde) desde = p.hora;
+    if (p.cuentaPedida && (!pedida || p.cuentaPedida > pedida)) pedida = p.cuentaPedida;
+    total += p.total;
+    for (const it of p.items) todos.push(it);
+  }
+  const agrupar = its => {
+    const g = new Map();
+    for (const it of its) {
+      const k = [it.pid, it.mods.join(';'), it.precio, it.nota].join('|');
+      if (!g.has(k)) g.set(k, { nombre: it.nombre, mods: it.mods, cargos: it.cargos, precio: it.precio, qty: 0, nota: it.nota });
+      g.get(k).qty += it.qty;
+    }
+    return [...g.values()].map(x => Object.assign(x, { importe: r2(x.precio * x.qty) }));
+  };
+  const hay = hayPersonas(todos);
+  const personas = hay ? porPersona(todos).map(([n, its]) => { const rs = agrupar(its); return { persona: n, renglones: rs, subtotal: r2(rs.reduce((s, x) => s + x.importe, 0)) }; }) : [];
+  return { mesa, folios, meseras, renglones: agrupar(todos), total: r2(total), desde, prueba, comandas: folios.length, hayPersonas: hay, personas, pedida };
+}
+function crearCuenta(mesa, porPers) {
+  const caja = estCaja(); if (!caja) return { ok: false, error: 'No hay estación de Caja.' };
+  const cta = cuentaMesa(mesa);
+  if (!cta.comandas) return { ok: false, error: 'La mesa ' + mesa + ' no tiene cuenta abierta.' };
+  const usarPers = !!porPers && cta.hayPersonas, modo = usarPers ? 'persona' : 'junta';
+  const reciente = TICKETS.slice().reverse().find(t => t.tipo === 'cuenta' && t.mesa === mesa && t.modo === modo && Date.now() - Date.parse(t.hora) < 4000);
+  if (reciente) return { ok: true, repetido: true, ticket: reciente, total: cta.total };
+  const c = [R('CUENTA MESA ' + mesa, 'cg')];
+  partir('Comandas: ' + cta.folios.join(', '), ANCHO, '          ').forEach(l => c.push(R(l)));
+  c.push(R(linea()));
+  const lineasG = g => {
+    conPrecio(g.qty + ' x ' + g.nombre, g.importe).forEach(l => c.push(R(l)));
+    if (g.qty > 1) c.push(R('   ' + monto2(g.precio) + ' c/u'));
+    g.cargos.forEach(cg => c.push(R('   incluye ' + cg.nombre + ' +$' + Math.round(cg.monto))));
+  };
+  if (usarPers) {
+    c.push(R('(dividida por persona)', 'c'));
+    for (const pr of cta.personas) {
+      c.push(R(nomPers(pr.persona), 'b'));
+      pr.renglones.forEach(lineasG);
+      conPrecio('   Subtotal', pr.subtotal).forEach(l => c.push(R(l)));
+    }
+  } else cta.renglones.forEach(lineasG);
+  c.push(R(linea()));
+  conPrecio('TOTAL', cta.total).forEach(l => c.push(R(l, 'b')));
+  c.push(R('TOTAL ' + monto2(cta.total), 'cg'));
+  c.push(R(linea())); c.push(R('Forma de pago: _______________'));
+  if (CFG.pieCuenta) partir(CFG.pieCuenta, ANCHO).forEach(l => c.push(R(l, 'c')));
+  const marcas = cta.prueba ? ['INCLUYE PEDIDOS DE PRUEBA'] : [];
+  const ped = { folio: 'CUENTA-M' + mesa.replace(/[^A-Za-z0-9]/g, '') + '-' + iso().slice(11).replace(/:/g, ''), mesa, mesera: cta.meseras.join(', ') };
+  const tk = nuevoTicket(caja.id, caja.id, ped, c, marcas, 'cuenta'); tk.modo = modo;
+  if (tk.estado === 'Detenido') tk.estado = 'Pendiente';             // la cuenta se pidió a propósito: sale aunque Caja esté apagada
+  guardarDatos(); log('cuenta mesa ' + mesa + ' ' + pesos(cta.total));
+  return { ok: true, ticket: tk, total: cta.total };
+}
+function cobrarMesa(mesa, metodo, recibido) {
+  if (!['Efectivo', 'Tarjeta', 'Transferencia'].includes(metodo)) return { ok: false, error: 'Forma de pago no válida.' };
+  const peds = pedidosAbiertos(mesa); if (!peds.length) return { ok: false, error: 'La mesa ' + mesa + ' no tiene cuenta abierta.' };
+  const total = r2(peds.reduce((s, p) => s + p.total, 0)); let cambio = null;
+  if (metodo === 'Efectivo' && recibido !== '' && recibido != null) {
+    const rec = parseFloat(recibido);
+    if (!(rec >= total)) return { ok: false, error: 'Lo recibido es menos que el total (' + monto2(total) + ').' };
+    cambio = r2(rec - total);
+  }
+  const h = iso(), ts = new Date().toISOString();
+  for (const p of peds) {
+    p.cobro = { metodo, monto: p.total, hora: h, ts, mesa }; if (!p.lista) p.lista = h;
+    if (!p.prueba) acc(p.id, 'cobrar', p.cobro);
+  }
+  guardarDatos(); log('cobro mesa ' + mesa + ' ' + metodo + ' ' + total);
+  return { ok: true, total, cambio, comandas: peds.length };
+}
+function cancelarPedido(id) {
+  const p = pedidoId(id); if (!p) return { ok: false, error: 'No se encontró la comanda.' };
+  if (p.estado === 'Cancelado') return { ok: false, error: 'Ya estaba cancelada.' };
+  if (p.cobro) return { ok: false, error: 'Ya está cobrada. Primero quite el cobro.' };
+  p.estado = 'Cancelado'; const avisos = [];
+  for (const tid of p.tickets) {
+    const tk = ticket(tid); if (!tk) continue;
+    if (tk.estado === 'Pendiente' || tk.estado === 'Detenido') { tk.estado = 'Cancelado'; }
+    else if (tk.estado === 'Enviado') {
+      const c = [R('CANCELADO', 'cg'), R('NO PREPARAR', 'cb'), R('Ticket N.º ' + String(tk.n).padStart(3, '0') + ' de esta estación')];
+      avisos.push(nuevoTicket(tk.destino, tk.destino, { folio: p.folio, mesa: p.mesa, mesera: p.mesera }, c, ['CANCELACIÓN'], 'cancelacion'));
+    }
+  }
+  if (!p.prueba) acc(p.id, 'cancelar');
+  guardarDatos(); log('cancelada ' + p.folio + ', avisos: ' + avisos.length);
+  return { ok: true, avisos };
+}
+function marcarLista(p) { if (p.lista) return; p.lista = iso(); if (!p.prueba) acc(p.id, 'lista'); guardarDatos(); }
+function quitarCobro(p) { p.cobro = null; if (!p.prueba) acc(p.id, 'quitar_cobro'); guardarDatos(); }
+
+/* ----- acciones hacia el servidor: se guardan en este aparato y se mandan en cuanto hay señal ----- */
+let vaciandoAcc = false;
+function acc(id, accion, datos) { ACC.push({ id, accion, datos: datos || null }); guardar(LSK.acc, ACC); vaciarAcc(); }
+async function vaciarAcc() {
+  if (vaciandoAcc || !SES || !ACC.length) return; vaciandoAcc = true;
+  try {
+    const lote = ACC.slice(0, 50);
+    const r = await rpc('mt_duena_acciones', { t: SES.token, acciones: lote.map(a => ({ id: a.id, accion: a.accion, datos: a.datos })) });
+    if (r.ok) { ACC = ACC.filter(a => !lote.includes(a)); guardar(LSK.acc, ACC); ONLINE = true; }
+    else if (r.error === 'sesion') cerrarSesion(r.msg);
+    else { log('el servidor rechazó acciones: ' + r.msg); ACC = ACC.filter(a => !lote.includes(a)); guardar(LSK.acc, ACC); }
+  } catch (e) { if (e.red) ONLINE = false; else ERR_SERV = e.message; }
+  finally { vaciandoAcc = false; }
+}
+/* Una comanda cuenta como "impresa" para la mesera cuando salieron todos sus tickets de las estaciones que imprimen aquí */
+function ticketsDeAqui(p) { return p.tickets.map(ticket).filter(t => t && t.tipo === 'comanda' && !['Cancelado', 'Detenido'].includes(t.estado) && PREF.imprimeAqui[t.destino] !== false); }
+function revisarImpresas() {
+  for (const p of PEDIDOS) {
+    if (p.prueba || p.impresaSrv || p.estado === 'Cancelado' || !p.tickets.length) continue;
+    if (ticketsDeAqui(p).every(t => t.estado === 'Enviado') && !ACC.some(a => a.id === p.id && a.accion === 'impresa')) { p.impresaSrv = true; acc(p.id, 'impresa'); }
+  }
+}
+
+function probarEstacion(id) {
+  const e = estacion(id); if (!e) return null;
+  const c = [R('PRUEBA DE ESTACIÓN', 'cb'), R('Estación ' + e.numero + ': ' + e.nombre, 'b'), R('Método: ' + nombreMetodo(PREF.metodo)), R(linea()), R('Recibe:', 'b')];
+  if (e.tipo === 'caja') c.push(R('- La cuenta de cada comanda'));
+  e.recibeCategorias.forEach(k => c.push(R('- Todo ' + k)));
+  e.recibeProductos.forEach(k => { const p = producto(k); if (p) c.push(R('- ' + p.nombre)); });
+  c.push(R(linea()), R('12345678901234567890123456789012'), R('Acentos: á é í ó ú ñ Ñ ¿? ¡!'), R('Mayúsculas: Á É Í Ó Ú Ü'));
+  const tk = nuevoTicket(e.id, e.id, { folio: 'PRUEBA', mesa: '', mesera: '' }, c, [], 'prueba');
+  if (tk.estado === 'Detenido') tk.estado = 'Pendiente';
+  guardarDatos(); return tk;
+}
+function ticketPruebaCorta() {
+  const c = [R('PRUEBA', 'cg'), R(CFG.negocio + ' - impresora OK', 'c'), R(fmtHora(iso()), 'c'), R(linea()), R('Acentos: ñ Ñ á é í ó ú ü ¿ ¡'), R('Mayúsculas: Á É Í Ó Ú'), R('Regla de 32 columnas:'), R('12345678901234567890123456789012')];
+  return { id: 'prueba', destino: '__prueba', tipo: 'prueba', fijos: c, estado: 'Pendiente' };
+}
+/* =====================================================================
+   Impresión: RawBT (celular), ventana del sistema, puerto COM (laptop), compartir
+   ===================================================================== */
+const METODOS = { ble: 'Bluetooth directo (Chrome, sin app: como Campestre)', rawbtA: 'RawBT · enlace A (intent + respaldo)', rawbtB: 'RawBT · enlace B (intent)', rawbtC: 'RawBT · enlace C (rawbt: directo)', rawbtD: 'RawBT · enlace D (texto plano, sin letra grande)', ventana: 'Ventana de impresión del sistema', serial: 'Puerto COM (laptop, Chrome/Edge)', compartir: 'Compartir texto', ninguno: 'Solo guardar (sin imprimir)' };
+const nombreMetodo = m => METODOS[m] || m;
+const PKG = 'ru.a402d.rawbtprinter';
+function urlRawbt(v, tks) {
+  if (v === 'D') return 'intent:' + encodeURI(textoDe(tks)).replace(/#/g, '%23') + '#Intent;scheme=rawbt;package=' + PKG + ';end;';
+  const b64 = aBase64(bytesDe(tks));
+  if (v === 'A') return 'intent:base64,' + b64 + '#Intent;scheme=rawbt;package=' + PKG + ';S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=' + PKG) + ';end;';
+  if (v === 'B') return 'intent:base64,' + b64 + '#Intent;scheme=rawbt;package=' + PKG + ';end;';
+  return 'rawbt:base64,' + b64;
+}
+let salio = false;
+document.addEventListener('visibilitychange', () => { if (document.hidden) { salio = true; log('la página pasó a segundo plano (se abrió otra app)'); } });
+function abrirEnlace(url, nombre) {
+  salio = false;
+  const a = document.createElement('a'); a.href = url; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
+  log('enlace ' + nombre + ' (' + url.length + ' caracteres)');
+  setTimeout(() => { if (!salio) { log('en 2 s NO se abrió ninguna app con el enlace ' + nombre); aviso('Chrome no abrió RawBT con el enlace ' + nombre + '. Pruebe otro método abajo (A, B, C, D o la ventana) y abra esta página desde Chrome, no desde WhatsApp ni Drive.', 'mal'); } }, 2000);
+}
+
+const esc2 = esc;
+function htmlPapel(tks) {
+  const hojas = tks.map(t => '<section>' + renglonesDe(t).flatMap(x => {
+    const ancho = x.f.includes('g') ? 16 : ANCHO, cl = 'l' + (x.f.includes('c') ? ' c' : '') + (x.f.includes('g') ? ' g' : '') + (x.f.includes('b') ? ' b' : '');
+    return partir(x.t, ancho).map(l => '<div class="' + cl + '">' + (esc2(l) || '&nbsp;') + '</div>');
+  }).join('') + '</section>').join('<div class="corte">- - - - - - - - - - - -</div>');
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tickets Los Metates</title>
+<style>
+:root{--cols:${ANCHO}}
+html,body{margin:0;background:#fff;color:#000}
+body{font-family:"Courier New",Courier,monospace}
+.barra{padding:8px;background:#eee;display:flex;gap:8px;align-items:center;font:14px system-ui,sans-serif}
+.barra button{padding:10px 14px;font-size:14px}
+#hoja{width:48mm;margin:0 auto;padding:2mm 0 6mm;font-size:calc(48mm / (var(--cols) * 0.6));line-height:1.2}
+.l{white-space:pre;overflow:hidden}.c{text-align:center}.g{font-size:2em}.b{font-weight:700}
+.corte{text-align:center;margin:3mm 0}
+@media print{.barra{display:none}}
+</style></head><body>
+<div class="barra"><button onclick="print()">Imprimir</button><button onclick="close()">Cerrar</button><span id="info"></span></div>
+<div id="hoja">${hojas}</div>
+<script>
+function ajustar(){var h=document.getElementById('hoja').getBoundingClientRect().height;var mm=Math.ceil(h*25.4/96)+2;var st=document.createElement('style');st.textContent='@page { size: 58mm '+mm+'mm; margin: 0; }';document.head.appendChild(st);document.getElementById('info').textContent='Papel: 58 × '+mm+' mm';}
+addEventListener('load',function(){ajustar();setTimeout(function(){print();},250);});
+<\/script></body></html>`;
+}
+
+/* ----- Puerto COM (Web Serial): se abre y se cierra en cada trabajo, como hace la central ----- */
+const PUERTOS = { A: null, B: null };
+async function elegirPuerto(slot) {
+  if (!('serial' in navigator)) throw Object.assign(new Error('Este navegador no permite puerto serie. Use Chrome o Edge en la laptop.'), { name: 'SinSerial' });
+  PUERTOS[slot] = await navigator.serial.requestPort(); log('puerto ' + slot + ' elegido'); return PUERTOS[slot];
+}
+async function enviarPuerto(slot, bytes) {
+  const p = PUERTOS[slot];
+  try { await p.open({ baudRate: parseInt(PREF.baudios, 10) || 9600 }); log('puerto ' + slot + ' abierto'); }
+  catch (e) { if (e.name !== 'InvalidStateError') throw e; log('el puerto ' + slot + ' ya estaba abierto; se reutiliza'); }
+  const w = p.writable.getWriter();
+  try {
+    for (let i = 0; i < bytes.length; i += 256) { await w.write(bytes.subarray(i, i + 256)); await sleep(30); }   // trozos de 256 bytes, pausa de 30 ms
+    await sleep(500);
+  } finally { w.releaseLock(); try { await p.close(); log('puerto ' + slot + ' cerrado'); } catch (e) { log('al cerrar el puerto ' + slot + ': ' + e.name); } }
+}
+function textoErrorSerial(e) {
+  if (e.name === 'NotFoundError') return 'No eligió ningún puerto.';
+  if (e.name === 'NetworkError') return 'No se pudo abrir el puerto: está ocupado por otro programa o la impresora está apagada o sin conectar.';
+  if (e.name === 'SecurityError') return 'El navegador pide un toque nuevo para elegir el puerto. En Impresión, use "Elegir puerto" de cada impresora.';
+  return e.message || e.name;
+}
+
+/* ----- Bluetooth directo (BLE) desde Chrome: el mismo mecanismo que ya usa Campestre Mora con sus MP58C6 -----
+   Una sola COLA para todas las impresoras (Android falla con "GATT operation already in progress" si se escribe en paralelo),
+   tramos de 20 bytes con 15 ms de pausa (lo probado), reconexión sola con pausas crecientes, y reintento de lo que no salió. */
+const BLE_SERVICIOS = ['000018f0-0000-1000-8000-00805f9b34fb', '49535343-fe7d-4ae5-8fa9-9fafd205e455', '0000ff00-0000-1000-8000-00805f9b34fb', '0000ffe0-0000-1000-8000-00805f9b34fb'];
+const BLE_VEL = { segura: { n: 20, ms: 15, txt: 'Segura: 20 bytes cada 15 ms (la que ya funciona en Campestre)' }, media: { n: 100, ms: 20, txt: 'Media: 100 bytes cada 20 ms' }, rapida: { n: 180, ms: 20, txt: 'Rápida: 180 bytes cada 20 ms' } };
+const BLE_PAUSAS = [800, 1200, 2000, 3000, 4000, 6000, 8000, 12000, 20000, 30000];
+const BLE = { A: null, B: null }, BLEDEV = { A: null, B: null }, BLEH = { A: null, B: null }, BLEREC = { A: false, B: false };
+let bleCola = Promise.resolve(), barriendo = false;
+const bleSoporte = () => !!navigator.bluetooth;
+function textoErrorBle(e) {
+  if (e.name === 'NotFoundError') return 'No eligió ninguna impresora (o no apareció en la lista).';
+  if (e.name === 'SecurityError') return 'Chrome pide un toque nuevo para abrir la lista. Conecte la impresora desde Impresión.';
+  if (e.name === 'NetworkError') return 'No se pudo conectar: la impresora está apagada, lejos o conectada a otro aparato.';
+  if (e.name === 'SinCanal') return 'Se conectó, pero no se encontró el canal de impresión (puede ser otro modelo).';
+  return e.message || e.name || 'error desconocido';
+}
+const pendientesHoy = () => TICKETS.filter(t => t.estado === 'Pendiente' && t.tipo !== 'prueba' && t.hora && t.hora.startsWith(hoyStr()));
+function bleEstadoUI() {
+  for (const s of ['A', 'B']) { const e = $('estB' + s); if (e) e.textContent = BLE[s] ? '🟢 ' + BLE[s].nombre + ' conectada' : (PREF.bleNombre[s] ? '🔴 sin conexión (' + PREF.bleNombre[s] + ')' : 'sin elegir'); }
+  const n = pendientesHoy().length, b = $('btnPend'); if (b) { b.textContent = 'Imprimir pendientes (' + n + ')'; b.disabled = !n; }
+  pintarCabecera();
+}
+async function bleConectar(slot, device, intentos) {
+  let server = null, ultimo = null;
+  for (let i = 1; i <= intentos && !server; i++) {
+    try { server = await device.gatt.connect(); }
+    catch (e) { ultimo = e; log('BLE ' + slot + ': intento ' + i + '/' + intentos + ' falló: ' + (e.name || '') + ' ' + (e.message || '')); if (i < intentos) await sleep(1500); }
+  }
+  if (!server) throw ultimo || new Error('No se pudo conectar');
+  let charact = null;
+  for (const uuid of BLE_SERVICIOS) {
+    try { const sv = await server.getPrimaryService(uuid), cs = await sv.getCharacteristics(); charact = cs.find(c => c.properties.write || c.properties.writeWithoutResponse) || null; if (charact) { log('BLE ' + slot + ': canal de escritura en el servicio ' + uuid.slice(4, 8)); break; } }
+    catch (e) { /* este servicio no existe en esta impresora: seguir probando */ }
+  }
+  if (!charact) { try { device.gatt.disconnect(); } catch (e) { } throw Object.assign(new Error('canal de impresión no encontrado'), { name: 'SinCanal' }); }
+  const previo = BLEDEV[slot]; if (previo && BLEH[slot]) previo.removeEventListener('gattserverdisconnected', BLEH[slot]);
+  BLEH[slot] = () => { BLE[slot] = null; log('BLE ' + slot + ': impresora desconectada; se intenta reconectar sola'); bleEstadoUI(); bleReconectar(slot, device, 1); };
+  device.addEventListener('gattserverdisconnected', BLEH[slot]);
+  BLEDEV[slot] = device; BLE[slot] = { device, server, charact, nombre: device.name || 'Impresora' };
+  PREF.bleNombre[slot] = device.name || ''; PREF.bleId[slot] = device.id || ''; guardarPref();
+  log('BLE ' + slot + ': conectada (' + (device.name || 'sin nombre') + ')');
+  bleEstadoUI();
+  if (PREF.metodo === 'ble') setTimeout(() => imprimirPendientes(false), 300);   // lo que no salió mientras estaba desconectada
+  return BLE[slot];
+}
+async function elegirBle(slot) {
+  if (!bleSoporte()) throw Object.assign(new Error('Este navegador no tiene Bluetooth directo. Use Chrome (en iPhone no existe).'), { name: 'SinBluetooth' });
+  const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BLE_SERVICIOS });
+  log('BLE ' + slot + ': elegida ' + (device.name || '(sin nombre)'));
+  if (Object.keys(BLE).some(o => o !== slot && BLE[o] && BLE[o].device === device)) { log('BLE: ese aparato ya está conectado como la otra impresora'); }
+  return bleConectar(slot, device, 3);
+}
+async function bleReconectar(slot, device, intento) {
+  if (BLEREC[slot] && intento === 1) return;
+  BLEREC[slot] = true;
+  try {
+    while (intento <= BLE_PAUSAS.length) {
+      await sleep(BLE_PAUSAS[intento - 1]);
+      if (BLE[slot] || BLEDEV[slot] !== device) return;
+      try { await bleConectar(slot, device, 1); log('BLE ' + slot + ': reconectada sola'); return; }
+      catch (e) { intento++; }
+    }
+    log('BLE ' + slot + ': no se pudo reconectar sola; toque "Conectar impresora ' + slot + '"'); bleEstadoUI();
+  } finally { BLEREC[slot] = false; }
+}
+async function bleArranque() {            // al abrir: reconecta las impresoras ya autorizadas, sin lista (si Chrome lo permite)
+  if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+  try {
+    const devs = await navigator.bluetooth.getDevices(); if (!devs.length) return;
+    for (const s of ['A', 'B']) {
+      if (BLE[s] || !(PREF.bleId[s] || PREF.bleNombre[s])) continue;
+      const libre = d => !Object.values(BLEDEV).includes(d);
+      const d = devs.find(x => libre(x) && PREF.bleId[s] && x.id === PREF.bleId[s]) || devs.find(x => libre(x) && x.name === PREF.bleNombre[s]);
+      if (!d) continue;
+      try { await bleConectar(s, d, 1); log('BLE ' + s + ': reconectada al abrir'); } catch (e) { log('BLE ' + s + ': no respondió al abrir (' + (e.message || e.name) + ')'); bleReconectar(s, d, 1); }
+    }
+  } catch (e) { log('BLE: no se pudo consultar los aparatos autorizados: ' + (e.message || e.name)); }
+}
+function bleEnviar(slot, bytes) {         // todo pasa por UNA cola para toda la página
+  const v = BLE_VEL[PREF.bleVel] || BLE_VEL.segura;
+  const tarea = async () => {
+    const imp = BLE[slot];
+    if (!imp || !imp.server.connected) throw Object.assign(new Error('La impresora ' + slot + ' no está conectada.'), { name: 'SinConexion' });
+    const sinResp = !!imp.charact.properties.writeWithoutResponse;
+    for (let i = 0; i < bytes.length; i += v.n) {
+      const trozo = bytes.slice(i, i + v.n);
+      if (sinResp) await imp.charact.writeValueWithoutResponse(trozo); else await imp.charact.writeValue(trozo);
+      await sleep(v.ms);
+    }
+    await sleep(200);
+  };
+  const p = bleCola.then(tarea); bleCola = p.catch(() => { }); return p;
+}
+async function bleImprimirTicket(slot, t) {
+  if (t.estado === 'Imprimiendo' || t.estado === 'Enviado' && t.destino !== '__prueba') return false;
+  t.veces = (t.veces || 0) + 1; t.estado = 'Imprimiendo';          // el contador se guarda ANTES de mandar: si se corta a medias, el reintento sale marcado REIMPRESIÓN
+  if (t.destino !== '__prueba') guardarDatos();
+  try { await bleEnviar(slot, bytesDe([t])); t.estado = 'Enviado'; t.enviadoEn = iso(); t.metodo = 'ble'; t.fallo = ''; return true; }
+  catch (e) { t.estado = 'Pendiente'; t.fallo = (e.name === 'NetworkError' ? 'Se cortó la conexión mientras se mandaba el ticket (impresora apagada, lejos o sin papel).' : textoErrorBle(e)); log('BLE ' + slot + ': no salió el ticket ' + (estacion(t.destino) ? estacion(t.destino).nombre : t.destino) + ': ' + t.fallo); return false; }
+}
+async function imprimirPendientes(todos) {   // todos=false: solo lo que ya falló al mandarse; todos=true: también lo guardado sin imprimir
+  if (barriendo) return { ok: false, msg: 'Ya se está imprimiendo.' };
+  const lst = pendientesHoy().filter(t => (todos || t.fallo) && PREF.imprimeAqui[t.destino] !== false && BLE[PREF.slot[t.destino] || 'A']);
+  if (!lst.length) return { ok: true, n: 0, msg: 'No hay tickets pendientes para las impresoras conectadas.' };
+  barriendo = true; let ok = 0;
+  try { for (const t of lst) { if (await bleImprimirTicket(PREF.slot[t.destino] || 'A', t)) ok++; await sleep(300); } }
+  finally { barriendo = false; guardarDatos(); bleEstadoUI(); revisarImpresas(); }
+  log('BLE: ' + ok + ' de ' + lst.length + ' tickets pendientes impresos');
+  refrescar();
+  return { ok: ok === lst.length, n: ok, msg: ok + ' de ' + lst.length + ' tickets pendientes salieron.' };
+}
+
+/* Manda los tickets por el método elegido. Lo que ocurre antes del primer await cuenta como toque del usuario
+   (necesario para abrir ventanas, enlaces y el selector de puerto). */
+async function imprimirTickets(tks, o = {}) {
+  const m = o.metodo || PREF.metodo;
+  const hacer = o.todos ? tks : tks.filter(t => t.destino === '__prueba' || PREF.imprimeAqui[t.destino] !== false);
+  const fuera = tks.filter(t => !hacer.includes(t));
+  if (!hacer.length) return { ok: false, msg: 'Ninguna estación de esta comanda imprime en este aparato (Impresión → Estaciones que imprimen aquí).' };
+  if (m === 'ninguno') return { ok: true, msg: 'Guardada sin imprimir.', fuera };
+  const marcar = () => { for (const t of hacer) if (t.destino !== '__prueba') { t.estado = 'Enviado'; t.enviadoEn = iso(); t.metodo = m; } guardarDatos(); revisarImpresas(); };
+  try {
+    if (m === 'ble') {
+      if (!bleSoporte()) return { ok: false, msg: 'Este navegador no tiene Bluetooth directo. Use Chrome en Android o en la laptop (en iPhone no existe).', fuera };
+      const porSlot = {}; for (const t of hacer) { const s = PREF.slot[t.destino] || 'A'; (porSlot[s] = porSlot[s] || []).push(t); }
+      const slots = Object.keys(porSlot).sort(); let errCon = '';
+      for (const s of slots) {
+        if (BLE[s]) continue;
+        try { await elegirBle(s); }                      // la lista de impresoras se abre aquí, dentro del toque del usuario
+        catch (e) { errCon = textoErrorBle(e); log('BLE ' + s + ': no se conectó: ' + errCon); }
+      }
+      let salieron = 0; const quedan = [];
+      for (const s of slots) for (const t of porSlot[s]) {
+        if (!BLE[s]) { if (t.destino !== '__prueba') { t.fallo = 'La impresora ' + s + ' no está conectada.'; t.estado = 'Pendiente'; } quedan.push(t); continue; }
+        (await bleImprimirTicket(s, t)) ? salieron++ : quedan.push(t);
+      }
+      guardarDatos(); bleEstadoUI(); revisarImpresas();
+      if (!quedan.length) return { ok: true, msg: 'Enviado por Bluetooth (' + salieron + ' ticket' + (salieron === 1 ? '' : 's') + ').', fuera };
+      const nombres = [...new Set(quedan.map(t => estacion(t.destino) ? estacion(t.destino).nombre : 'Prueba'))].join(', ');
+      return { ok: false, msg: 'Salieron ' + salieron + ' de ' + hacer.length + '. Quedan pendientes: ' + nombres + '. ' + (errCon || (quedan[0].fallo || '')) + ' Se imprimen solos al reconectar la impresora, o con "Imprimir pendientes" en Impresión.', fuera };
+    }
+    if (m.startsWith('rawbt')) {
+      if (!/Android/i.test(navigator.userAgent)) { return { ok: false, msg: 'RawBT solo funciona en un celular Android con Chrome. En la laptop use la ventana del sistema o el puerto COM.' }; }
+      abrirEnlace(urlRawbt(m.slice(5), hacer), m.slice(5)); marcar();
+      return { ok: true, msg: 'Enviado a RawBT (enlace ' + m.slice(5) + '). Si no sale papel, revise en RawBT que la impresora esté elegida y encendida.', fuera };
+    }
+    if (m === 'ventana') {
+      const w = window.open('', 'ticketsMetates', 'width=440,height=720');
+      if (!w) { log('ventana bloqueada'); return { ok: false, msg: 'El navegador bloqueó la ventana. Permita ventanas emergentes para esta página y vuelva a intentar.' }; }
+      w.document.open(); w.document.write(htmlPapel(hacer)); w.document.close(); log('ventana de impresión con ' + hacer.length + ' ticket(s)'); marcar();
+      return { ok: true, msg: 'Se abrió la ventana de impresión. Elija la impresora en el cuadro de imprimir.', fuera };
+    }
+    if (m === 'compartir') {
+      if (!navigator.share) return { ok: false, msg: 'Este navegador no tiene "Compartir".' };
+      await navigator.share({ title: 'Tickets Los Metates', text: textoDe(hacer) }); log('compartir: enviado'); marcar();
+      return { ok: true, msg: 'Compartido. Elija RawBT en la lista.', fuera };
+    }
+    if (m === 'serial') {
+      if (!('serial' in navigator)) return { ok: false, msg: 'Este navegador no permite puerto serie. Use Chrome o Edge en la laptop.' };
+      const porSlot = {}; for (const t of hacer) { const s = PREF.slot[t.destino] || 'A'; (porSlot[s] = porSlot[s] || []).push(t); }
+      for (const s of Object.keys(porSlot).sort()) {
+        if (!PUERTOS[s]) await elegirPuerto(s);
+        await enviarPuerto(s, bytesDe(porSlot[s])); log('serie ' + s + ': ' + porSlot[s].length + ' ticket(s) enviados');
+      }
+      marcar();
+      return { ok: true, msg: 'Enviado por el puerto COM (' + hacer.length + ' ticket' + (hacer.length === 1 ? '' : 's') + ').', fuera };
+    }
+    return { ok: false, msg: 'Método desconocido: ' + m };
+  } catch (e) {
+    log('error al imprimir (' + m + '): ' + e.name + ' — ' + e.message);
+    if (m === 'serial') for (const s of ['A', 'B']) { /* el puerto ya se cerró en enviarPuerto; si falló al abrir, queda listo para reintentar */ }
+    return { ok: false, msg: 'No se pudo imprimir. ' + (m === 'serial' ? textoErrorSerial(e) : m === 'ble' ? textoErrorBle(e) : (e.name === 'AbortError' ? 'Cancelado.' : e.message || e.name)) };
+  }
+}
+function pintarImpresion() {
+  const android = /Android/i.test(navigator.userAgent), ser = 'serial' in navigator;
+  const opts = Object.keys(METODOS).map(k => '<option value="' + k + '"' + (k === PREF.metodo ? ' selected' : '') + '>' + esc(METODOS[k]) + '</option>').join('');
+  const btnPrueba = (txt, attr) => '<div class="fila" style="margin:6px 0"><span class="chico suave" style="min-width:120px">' + txt + '</span>' + '<button class="b mini prim" ' + attr + '="ble">Bluetooth</button>' + ['A', 'B', 'C', 'D'].map(v => '<button class="b mini" ' + attr + '="rawbt' + v + '">RawBT ' + v + '</button>').join('') + '<button class="b mini" ' + attr + '="ventana">Ventana</button><button class="b mini" ' + attr + '="serial">Puerto COM</button><button class="b mini" ' + attr + '="compartir">Compartir</button></div>';
+  let h = '<div class="panel"><h3 style="margin-top:0">1. Cómo se imprime en este aparato</h3>'
+    + '<label class="et" for="selMetodo">Método</label><select id="selMetodo">' + opts + '</select>'
+    + '<div class="cks" style="margin-top:8px"><label><input type="checkbox" id="ckAuto"' + (PREF.auto ? ' checked' : '') + '> Imprimir solas las comandas que llegan</label><label><input type="checkbox" id="ckSonido"' + (PREF.sonido ? ' checked' : '') + '> Sonido al llegar una comanda o un pedido en línea</label><label><input type="checkbox" id="ckSinAc"' + (PREF.sinAcentos ? ' checked' : '') + '> Imprimir sin acentos (si salen signos raros)</label></div>'
+    + '<p class="chico suave">' + (android ? 'Celular Android: pruebe primero "Bluetooth directo" (el cuadro de abajo). Con RawBT, la impresora ya debe estar elegida dentro de la app. Abra esta página en Chrome (no desde WhatsApp ni Drive). ' : 'Laptop: pruebe primero "Bluetooth directo" (el cuadro de abajo); RawBT no aplica aquí. Otras opciones: la ventana del sistema o el puerto COM. ') + 'Los métodos A, B y C mandan los comandos de la impresora (letra grande, negritas, acentos CP850). El D manda texto plano: RawBT lo imprime con su propia letra. <b>"Enviado" quiere decir que la página lo mandó; no puede saber si salió papel.</b></p></div>';
+  const blOk = bleSoporte();
+  h += '<div class="panel"><h3 style="margin-top:0">Bluetooth directo <span class="etq e-Enviado" style="vertical-align:middle">recomendado para probar primero</span></h3>'
+    + '<p class="chico suave" style="margin-top:0">La página habla sola con la impresora: sin RawBT, sin cables y sin puerto COM. Es el mismo método que ya usa Campestre Mora con sus MP58C6. ' + (blOk ? 'Funciona en Chrome de Android y de la laptop (Windows 10/11).' : '<b>Este navegador no lo tiene: abra la página en Chrome.</b>') + '</p>'
+    + '<div class="fila"><button class="b prim" data-ble="A"' + (blOk ? '' : ' disabled') + '>🔵 Conectar impresora A</button><span class="chico" id="estBA"></span></div>'
+    + '<div class="fila" style="margin-top:6px"><button class="b" data-ble="B"' + (blOk ? '' : ' disabled') + '>🔵 Conectar impresora B</button><span class="chico" id="estBB"></span></div>'
+    + '<div class="fila" style="margin-top:10px"><button class="b" id="btnPend" data-pendientes="1">Imprimir pendientes</button><span class="chico suave">Manda lo que quedó guardado sin salir (hoy).</span></div>'
+    + '<label class="et" for="selVel">Velocidad de envío</label><select id="selVel">' + Object.keys(BLE_VEL).map(k => '<option value="' + k + '"' + (PREF.bleVel === k ? ' selected' : '') + '>' + esc(BLE_VEL[k].txt) + '</option>').join('') + '</select>'
+    + '<div id="msgBle"></div>'
+    + '<p class="chico suave">Al tocar <b>Conectar</b> Chrome abre una lista: elija la que diga <b>MP58C6</b> (en Campestre sus 4 impresoras aparecen con ese nombre; la de Los Metates puede llamarse distinto, por ejemplo con el final _041A). Si no aparece: enciéndala, desconéctela de RawBT y de otros celulares, y vuelva a intentar. Con dos impresoras iguales, conecte primero la A y luego la B, y confirme con una <b>Prueba de estación</b> cuál es cuál. Si se apaga o se aleja, la página intenta reconectarla sola y manda lo pendiente.</p></div>';
+  h += '<div class="panel"><h3 style="margin-top:0">2. Estaciones que imprimen en este aparato</h3><p class="chico suave" style="margin-top:0">Con una sola impresora, deje todas marcadas: saldrán una tras otra en la misma tira. Con dos impresoras en la laptop, use el puerto COM y asigne cada estación a la impresora A o B.</p><table class="t">'
+    + CFG.estaciones.map(e => '<tr><td><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-imprime="' + esc(e.id) + '"' + (PREF.imprimeAqui[e.id] !== false ? ' checked' : '') + ' style="width:20px;height:20px"> <b>' + esc(e.nombre) + '</b></label></td><td class="chico suave">Impresora</td><td><select data-slot="' + esc(e.id) + '" style="width:auto"><option value="A"' + ((PREF.slot[e.id] || 'A') === 'A' ? ' selected' : '') + '>A</option><option value="B"' + (PREF.slot[e.id] === 'B' ? ' selected' : '') + '>B</option></select></td></tr>').join('') + '</table>'
+    + '<div class="fila" style="margin-top:8px"><button class="b" data-puerto="A"' + (ser ? '' : ' disabled') + '>Elegir puerto de la impresora A</button><span class="chico" id="estPA">' + (PUERTOS.A ? '✔ conectada' : 'sin elegir') + '</span><button class="b" data-puerto="B"' + (ser ? '' : ' disabled') + '>Elegir puerto de la impresora B</button><span class="chico" id="estPB">' + (PUERTOS.B ? '✔ conectada' : 'sin elegir') + '</span></div>'
+    + '<div class="fila" style="margin-top:8px"><label class="chico" for="selBaud">Baudios del puerto</label><select id="selBaud" style="width:auto">' + [9600, 19200, 38400, 115200].map(b => '<option' + (parseInt(PREF.baudios, 10) === b ? ' selected' : '') + '>' + b + '</option>').join('') + '</select></div>'
+    + '<p class="chico suave">Windows: empareje la impresora (PIN 0000) y al elegir el puerto escoja el COM <b>Saliente</b> de la MP58C6.</p></div>';
+  h += '<div class="panel"><h3 style="margin-top:0">3. Pruebas</h3><div id="msgImp"></div>' + btnPrueba('Prueba corta', 'data-prueba')
+    + '<div class="fila" style="margin:10px 0 4px"><button class="b prim" data-flujo="1">▶ Probar flujo (comanda de prueba)</button><span class="chico suave">Arma una comanda con un platillo de cada categoría; sale marcada PEDIDO DE PRUEBA y no cuenta en ventas.</span></div>'
+    + '<h3>Prueba de estación (con el método elegido arriba)</h3><div class="fila">' + CFG.estaciones.map(e => '<button class="b mini" data-pest="' + esc(e.id) + '">' + esc(e.nombre) + '</button>').join('') + '</div></div>';
+  h += '<div class="panel"><h3 style="margin-top:0">4. Datos de este aparato</h3><div class="fila"><button class="b" data-respaldo="1">Copiar respaldo (JSON)</button><button class="b mal" data-borrar="1">Borrar las comandas de prueba</button></div><p class="chico suave" style="margin-bottom:0">Las comandas reales viven en el servidor: aquí solo se guarda qué ticket salió en esta laptop.</p></div>';
+  h += '<div class="panel"><h3 style="margin-top:0">5. Diagnóstico (péguelo en el chat si algo no imprime)</h3><pre id="diag"></pre><button class="b" style="width:100%;margin-top:6px" data-copiar-diag="1">Copiar diagnóstico</button></div>';
+  $('v-impresion').innerHTML = h; $('diag').textContent = textoDiag(); bleEstadoUI();
+}
+function msgImp(res) { const e = $('msgImp'); if (e) e.innerHTML = res ? '<div class="aviso ' + (res.ok ? 'ok' : 'mal') + '">' + esc(res.msg) + '</div>' : ''; }
+
+/* =====================================================================
+   Sesión de la dueña
+   ===================================================================== */
+let SES = leer(LSK.ses, null);                  // { token }
+let ONLINE = true, ERR_SERV = '', TURNO = { abierto: false, desde: null }, CODIGO = '', MESERAS = [], LINEAS = [], DEPOSITO = '', DEP_BORRADOR = null;   // DEP_BORRADOR: lo que la dueña está escribiendo, aún sin guardar
+let cursor = null, enSync = false, nSync = 0, ultimaSync = 0, vistaActual = 'panel';
+const textoRed = e => e.red ? 'No hay conexión con el servidor.' : (e.message || 'Error');
+function mostrarLogin(cual, msg) {
+  $('marco').classList.add('oculto'); $('tabbar').style.display = 'none'; $('pantallaLogin').classList.remove('oculto');
+  ['lgCargando', 'lgConfig', 'lgCrear', 'lgEntrar'].forEach(i => $(i).classList.toggle('oculto', i !== cual));
+  const e = $(cual === 'lgCrear' ? 'errCrear' : 'errD'); if (e) { e.textContent = msg || ''; e.classList.toggle('oculto', !msg); }
+}
+async function decidirLogin() {
+  if (!CONFIG_OK) { mostrarLogin('lgConfig'); return; }
+  mostrarLogin('lgCargando');
+  try {
+    const r = await rpc('mt_duena_hay', {});
+    if (r.hay) mostrarLogin('lgEntrar'); else { mostrarLogin('lgCrear'); if (!r.instalacion_lista) { $('errCrear').textContent = 'Falta un paso en la base de datos: cambiar la palabra CAMBIA-ESTE-CODIGO en el archivo SQL y volver a correrlo (ver el LEEME).'; $('errCrear').classList.remove('oculto'); } }
+  } catch (e) { mostrarLogin('lgEntrar', textoRed(e) + ' ' + (e.http ? '' : 'Reintenta en un momento.')); }
+}
+async function entrarDuena() {
+  const clave = $('eClave').value; if (!clave) { mostrarLogin('lgEntrar', 'Escribe tu contraseña.'); return; }
+  $('bEntrarD').disabled = true;
+  try { const r = await rpc('mt_duena_entrar', { clave }); if (!r.ok) mostrarLogin('lgEntrar', r.msg); else iniciarSesionD(r.token); }
+  catch (e) { mostrarLogin('lgEntrar', textoRed(e)); } finally { $('bEntrarD').disabled = false; }
+}
+async function crearDuena() {
+  const codigo = $('cInst').value.trim(), clave = $('cClave').value;
+  if (!codigo || !clave) { mostrarLogin('lgCrear', 'Llena el código de instalación y la contraseña.'); return; }
+  if (clave !== $('cClave2').value) { mostrarLogin('lgCrear', 'Las dos contraseñas no son iguales.'); return; }
+  $('bCrear').disabled = true;
+  try { const r = await rpc('mt_duena_crear', { codigo, clave }); if (!r.ok) mostrarLogin('lgCrear', r.msg); else iniciarSesionD(r.token); }
+  catch (e) { mostrarLogin('lgCrear', textoRed(e)); } finally { $('bCrear').disabled = false; }
+}
+function iniciarSesionD(token) {
+  SES = { token }; guardar(LSK.ses, SES); ['eClave', 'cInst', 'cClave', 'cClave2'].forEach(i => { $(i).value = ''; });
+  mostrarApp(); sincronizar(); vaciarAcc();
+}
+function mostrarApp() { $('pantallaLogin').classList.add('oculto'); $('marco').classList.remove('oculto'); $('tabbar').style.display = ''; iniciarReloj(); pedirWakeLock(); ver(vistaActual); }
+function cerrarSesion(msg) { SES = null; guardar(LSK.ses, null); mostrarLogin('lgEntrar', msg || ''); }
+async function salirDuena() {
+  if (ACC.length && !confirm('Hay ' + ACC.length + ' cambios que todavía no llegan al servidor. Si sales ahora se mandan cuando entres otra vez. ¿Salir?')) return;
+  const t = SES && SES.token; cerrarSesion(); $('eClave').value = '';
+  if (t) { try { await rpc('mt_salir', { t }, 5000); } catch (e) { } }
+}
+
+/* El latido corre en un trabajador aparte para que Chrome no lo frene cuando la ventana queda tapada */
+let relojListo = false;
+function iniciarReloj() {
+  if (relojListo) return; relojListo = true;
+  try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(1)},1000)'], { type: 'text/javascript' }))); w.onmessage = latido; }
+  catch (e) { setInterval(latido, 1000); }
+}
+function latido() {
+  if (!SES) return;
+  if (!enSync && Date.now() - ultimaSync >= 3000) sincronizar();
+  pintarCabecera();
+}
+let lock = null;
+async function pedirWakeLock() { try { if (navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } } catch (e) { } }
+
+/* =====================================================================
+   Sincronización con el servidor (cada 3 segundos)
+   ===================================================================== */
+let colaAuto = Promise.resolve();
+async function sincronizar() {
+  if (!SES || enSync) return; enSync = true; ultimaSync = Date.now();
+  try {
+    await vaciarAcc();
+    if (++nSync % 100 === 0) cursor = null;                        // cada 5 minutos se revisa todo otra vez, por si algo se coló
+    const r = await rpc('mt_duena_sync', { t: SES.token, desde: cursor ? new Date(Date.parse(cursor) - 30000).toISOString() : null });
+    const volvio = !ONLINE; ONLINE = true; ERR_SERV = '';
+    if (!r.ok) { if (r.error === 'sesion') { cerrarSesion(r.msg); return; } ERR_SERV = r.msg || 'Error del servidor'; }
+    else {
+      OFFSET_SRV = Date.parse(r.ahora) - Date.now();
+      TURNO = { abierto: !!r.turno_abierto, desde: r.turno_desde }; CODIGO = r.codigo_altas; DEPOSITO = r.deposito || ''; MESERAS = r.meseras;
+      const nuevasL = r.lineas.filter(l => !LINEAS.some(x => x.id === l.id)); LINEAS = r.lineas;
+      if (nuevasL.length && ultimaSync && nSync > 1) { beep(3); nuevasL.forEach(l => aviso('Pedido en línea ' + l.codigo + ' de ' + l.nombre + ': ' + monto2(l.total) + '. Confirma cuando llegue la transferencia.', 'info')); }
+      procesarComandas(r.comandas);
+      if (volvio) log('volvió la conexión');
+    }
+  } catch (e) { if (e.red) ONLINE = false; else { ONLINE = true; ERR_SERV = e.message; } }
+  finally { enSync = false; if (SES) { revisarImpresas(); refrescar(); } }
+}
+function procesarComandas(rows) {
+  const pend = new Set(ACC.map(a => a.id)), nuevas = [];
+  for (const row of rows) {
+    if (!cursor || Date.parse(row.actualizada) > Date.parse(cursor)) cursor = row.actualizada;
+    const p = pedidoId(row.id);
+    if (!p) {
+      const np = pedidoDeFila(row); PEDIDOS.push(np);
+      const reciente = ahoraSrv() - Date.parse(row.creada) < 4 * 3600e3;
+      if (row.estado === 'Nueva' && !row.impresa_en) { if (reciente) nuevas.push(np); else np.sinImprimir = true; }
+    } else if (p.srvAct !== row.actualizada && !pend.has(p.id)) aplicarEstado(p, row);
+  }
+  if (!nuevas.length) { guardarDatos(); return; }
+  for (const p of nuevas) {
+    const tks = generarTickets(p);
+    aviso('Comanda nueva ' + p.folio + ' · mesa ' + p.mesa + ' · ' + p.mesera + ' · ' + pesos(p.total) + (alertasPropias(p).length ? ' · ⚠ ' + alertasPropias(p)[0] : ''), alertasPropias(p).length ? 'info' : 'ok');
+    colaAuto = colaAuto.then(() => imprimirAuto(p, tks)).catch(e => log('error al imprimir sola: ' + (e.message || e)));   // una comanda a la vez, en orden de llegada
+  }
+  beep(2); guardarDatos();
+}
+async function imprimirAuto(p, tks) {
+  if (PREF.metodo !== 'ble') { for (const t of tks) if (t.estado === 'Pendiente') t.fallo = 'El método elegido no imprime solo: imprímala desde Historial.'; guardarDatos(); refrescar(); return; }
+  for (const t of tks) {
+    if (t.estado !== 'Pendiente' || PREF.imprimeAqui[t.destino] === false) continue;
+    const s = PREF.slot[t.destino] || 'A';
+    if (!BLE[s] || !BLE[s].server.connected) { t.fallo = 'La impresora ' + s + ' no está conectada.'; continue; }
+    await bleImprimirTicket(s, t);
+  }
+  guardarDatos(); revisarImpresas(); bleEstadoUI(); refrescar();
+}
+
+/* ---------- sonido ---------- */
+let AC = null;
+function audioInit() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { } }
+function beep(n) {
+  if (!PREF.sonido || !AC) return;
+  try { for (let i = 0; i < (n || 1); i++) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(AC.destination); const t = AC.currentTime + i * .32; o.start(t); o.stop(t + .18); } } catch (e) { }
+}
+document.addEventListener('click', audioInit);
+
+/* =====================================================================
+   Pantallas
+   ===================================================================== */
+const VISTAS = [['panel', '🏠', 'Panel', 'Turno, impresora y pedidos'], ['cuentas', '🧾', 'Cuentas por mesa', 'Imprimir la cuenta y cobrar'], ['historial', '📋', 'Historial', 'Comandas y reimpresiones'], ['impresion', '🖨️', 'Impresión', 'Método, pruebas y diagnóstico'], ['reglas', '⚙️', 'Reglas', 'Estaciones y pie de cuenta']];
+function pon(id, h) {                            // repinta solo si cambió, sin perder lo que se está escribiendo ni los "detalles" abiertos
+  const el = $(id); if (el.dataset.h === h) return;
+  const ctl = x => [...x.querySelectorAll('input,select,textarea')];
+  const clave = (x, i) => [...x.attributes].filter(a => a.name.startsWith('data-')).map(a => a.name + '=' + a.value).join('&') + (x.type === 'checkbox' ? '|' + x.value : '') || ('#' + i);
+  const val = x => (x.type === 'checkbox' || x.type === 'radio') ? x.checked : x.value;
+  const guardados = new Map(ctl(el).map((x, i) => [clave(x, i), val(x)]));
+  const ab = [...el.querySelectorAll('details')].map(d => d.open);
+  const act = document.activeElement, ak = act && el.contains(act) ? clave(act, ctl(el).indexOf(act)) : null, pos = act && act.selectionStart != null ? act.selectionStart : null;
+  el.innerHTML = h; el.dataset.h = h;
+  ctl(el).forEach((x, i) => { const k = clave(x, i); if (guardados.has(k) && !x.hasAttribute('data-dep')) { /* data-dep: su texto ya viene en el HTML (borrador o lo guardado), no se pisa */ if (x.type === 'checkbox' || x.type === 'radio') x.checked = guardados.get(k); else if (x.value !== guardados.get(k)) x.value = guardados.get(k); } });
+  el.querySelectorAll('details').forEach((d, i) => { if (ab[i]) d.open = true; });
+  if (ak) { const x = ctl(el).find((y, i) => clave(y, i) === ak); if (x) { x.focus(); try { if (pos != null) x.setSelectionRange(pos, pos); } catch (e) { } } }
+}
+function pintarNav() {
+  $('lado').innerHTML = '<div class="logo"><div class="m">M</div><div class="n">' + esc(CFG.negocio) + '</div><div class="c">' + esc(CFG.ciudad) + ', Nayarit</div></div>' + VISTAS.map(([id, i, n]) => '<button data-ver="' + id + '" class="' + (id === vistaActual ? 'on' : '') + '"><span>' + i + '</span>' + n + '</button>').join('');
+  $('tabbar').innerHTML = VISTAS.map(([id, i, n]) => '<button data-ver="' + id + '" class="' + (id === vistaActual ? 'on' : '') + '"><b>' + i + '</b>' + n.replace('Cuentas por mesa', 'Cuentas') + '</button>').join('');
+}
+function ver(id) {
+  vistaActual = id;
+  document.querySelectorAll('.vista').forEach(s => s.classList.toggle('oculto', s.id !== 'v-' + id));
+  const v = VISTAS.find(x => x[0] === id);
+  $('cabTit').textContent = v[2]; $('cabSub').textContent = v[3];
+  pintarNav(); pintarVista(); window.scrollTo(0, 0);
+}
+function pintarVista() { ({ panel: pintarPanel, cuentas: pintarCuentas, historial: pintarHistorial, impresion: pintarImpresion, reglas: pintarReglas })[vistaActual](); pintarCabecera(); }
+function refrescar() { pintarCabecera(); if (['panel', 'cuentas', 'historial'].includes(vistaActual)) pintarVista(); else if (vistaActual === 'impresion') { bleEstadoUI(); } }
+function pintarCabecera() {
+  if (!$('tHoy')) return;
+  const hoy = PEDIDOS.filter(p => !p.prueba && p.hora.startsWith(hoyStr()) && p.estado !== 'Cancelado').length;
+  $('tHoy').textContent = hoy + ' comanda' + (hoy === 1 ? '' : 's') + ' hoy';
+  let txt = nombreMetodo(PREF.metodo).split(' (')[0], cl = PREF.metodo === 'ninguno' ? ' av' : '';
+  if (PREF.metodo === 'ble') {
+    const con = ['A', 'B'].filter(s => BLE[s]);
+    if (con.length) txt += ': ' + con.map(s => BLE[s].nombre).join(' + '); else { txt += ': sin impresora'; cl = ' mal'; }
+    const pn = pendientesHoy().length; if (pn) { txt += ' · ' + pn + ' pendiente' + (pn === 1 ? '' : 's'); cl = con.length ? ' av' : ' mal'; }
+  }
+  $('tImp').textContent = txt; $('pImp').className = 'punto' + cl;
+  $('tTurno').textContent = TURNO.abierto ? 'Turno abierto' : 'Turno cerrado'; $('pTurno').className = 'punto' + (TURNO.abierto ? '' : ' av');
+  $('tRed').textContent = ONLINE && !ERR_SERV ? 'En línea' : (ERR_SERV ? 'Error' : 'Sin conexión'); $('pRed').className = 'punto' + (ONLINE && !ERR_SERV ? '' : ' mal');
+  const n = pendientesHoy().length + LINEAS.length; document.title = (n ? '(' + n + ') ' : '') + 'Dueña · ' + CFG.negocio;
+}
+function aviso(t, tipo = 'info') { const r = $('resultado'); if (!r) return; const d = document.createElement('div'); d.className = 'aviso ' + tipo; d.textContent = t; r.prepend(d); while (r.children.length > 4) r.lastChild.remove(); setTimeout(() => d.remove(), 9000); }
+const esSinEstacion = a => / no tiene estación: solo aparece/.test(a);
+const alertasPropias = p => lista(p.alertas).filter(a => !esSinEstacion(a));
+const estadoPedido = p => p.estado === 'Cancelado' ? 'Cancelada' : p.cobro ? 'Cobrada' : p.lista ? 'Lista' : p.impresaSrv ? 'Recibida' : 'Nueva';
+function chipImpresion(p) {
+  if (p.prueba) return '';
+  const ts = p.tickets.map(ticket).filter(t => t && t.tipo === 'comanda');
+  if (!ts.length) return p.impresaSrv ? '<span class="etq e-Enviado">🖨 impresa antes</span>' : '<span class="etq e-Pendiente">sin tickets</span>';
+  const pend = ts.filter(t => t.estado === 'Pendiente').length, det = ts.filter(t => t.estado === 'Detenido').length;
+  return pend ? '<span class="etq e-Pendiente">⏳ ' + pend + ' ticket' + (pend === 1 ? '' : 's') + ' sin salir</span>' : det ? '<span class="etq e-Detenido">' + det + ' detenido' + (det === 1 ? '' : 's') + '</span>' : '<span class="etq e-Enviado">🖨 impresa</span>';
+}
+
+/* ---------- Panel ---------- */
+function pintarPanel() {
+  const ab = TURNO.abierto, con = MESERAS.filter(m => m.activa && m.conectada).length, blOk = bleSoporte();
+  const imp = ['A', 'B'].filter(s => BLE[s]), pend = pendientesHoy();
+  let h = '';
+  if (!ONLINE) h += '<div class="aviso mal"><b>Sin conexión con el servidor.</b> Las comandas nuevas no llegan hasta que regrese el internet. Lo que ya está aquí sigue imprimiéndose.</div>';
+  if (ERR_SERV) h += '<div class="aviso mal"><b>Problema con el servidor:</b> ' + esc(ERR_SERV) + '</div>';
+  h += '<div class="panel oscuro"><div class="turno-card"><div class="crece"><div class="chico" style="color:#c6cdd8">Turno</div><div class="gr" style="color:' + (ab ? '#7ddc8a' : 'var(--acento)') + '">' + (ab ? 'Abierto' : 'Cerrado') + '</div><div class="chico" style="color:#c6cdd8">' + (ab && TURNO.desde ? 'Desde las ' + hhmm(TURNO.desde) + ' · ' : '') + con + ' mesera' + (con === 1 ? '' : 's') + ' conectada' + (con === 1 ? '' : 's') + '</div></div>'
+    + (ab ? '<button class="b mal gigante" data-turno="cerrar">Cerrar turno</button>' : '<button class="b prim gigante" data-iniciar="1">Iniciar día</button>') + '</div>'
+    + (!ab ? '<div class="chico" style="margin-top:8px;color:#c6cdd8">«Iniciar día» abre el turno para que las meseras puedan mandar comandas' + (PREF.metodo === 'ble' && !imp.length && blOk ? ' y te pide elegir la impresora.' : '.') + '</div>' : '') + '</div>';
+  h += '<div class="panel"><div class="fila"><b class="crece" style="font:800 20px var(--titulo);text-transform:uppercase">Impresora</b><span class="etq ' + (imp.length ? 'e-Enviado' : 'e-Detenido') + '">' + (imp.length ? esc(imp.map(s => BLE[s].nombre).join(' + ')) + ' conectada' : 'sin conectar') + '</span></div>'
+    + (PREF.metodo !== 'ble' ? '<div class="aviso info">El método de impresión es «' + esc(nombreMetodo(PREF.metodo).split(' (')[0]) + '»: las comandas nuevas no salen solas. Cámbielo a Bluetooth directo en <b>Impresión</b>.</div>' : '')
+    + (PREF.metodo === 'ble' && !imp.length ? '<div class="aviso info">Mientras la impresora esté desconectada, las comandas quedan guardadas y salen solas al conectarla.</div>' : '')
+    + '<div class="fila" style="margin-top:6px">' + (PREF.metodo === 'ble' && !imp.length ? '<button class="b prim" data-ble="A"' + (blOk ? '' : ' disabled') + '>🔵 Conectar impresora</button>' : '') + (pend.length ? '<button class="b" data-pendientes="1">Imprimir pendientes (' + pend.length + ')</button>' : '') + '</div></div>';
+  if (LINEAS.length) {
+    h += '<div class="tit-sec"><h2>Pedidos en línea por confirmar</h2><span class="chico">' + LINEAS.length + '</span></div>' + LINEAS.map(l => {
+      const its = lista(l.items).map(x => itemDeServidor(x, true)), suma = r2(its.reduce((s, i) => s + i.precio * i.qty, 0));
+      return '<div class="panel linea"><div class="fila"><b style="font:800 22px var(--titulo)">' + esc(l.codigo) + '</b><span class="crece chico suave">' + esc(l.nombre) + (l.telefono ? ' · ' + esc(l.telefono) : '') + ' · ' + esc(hace(Date.parse(l.creada))) + '</span><b style="font:800 22px var(--titulo)">' + monto2(l.total) + '</b></div>'
+        + entregaHtml(l.entrega, l.telefono)
+        + '<div class="chico" style="margin:6px 0">' + its.map(i => i.qty + ' × ' + esc(i.nombre) + (i.mods.length ? ' <span class="suave">(' + esc(i.mods.join(', ')) + ')</span>' : '')).join('<br>') + '</div>'
+        + (l.nota ? '<div class="chico">Nota: ' + esc(l.nota) + '</div>' : '')
+        + (Math.abs(suma - Number(l.total)) > 0.009 ? '<div class="aviso mal chico">El total del cliente (' + monto2(l.total) + ') no coincide con la carta (' + monto2(suma) + '). Revísalo antes de confirmar.</div>' : '')
+        + '<div class="aviso info chico">Se paga por transferencia con la referencia <b>' + esc(l.codigo) + '</b>. Confirma cuando veas el depósito en el banco: la comanda se imprime y queda cobrada por transferencia.</div>'
+        + '<div class="fila"><button class="b bien crece" data-linea-ok="' + esc(l.id) + '">✔ Llegó la transferencia · imprimir</button><button class="b mal" data-linea-no="' + esc(l.id) + '">Rechazar</button></div></div>';
+    }).join('');
+  }
+  const viejas = PEDIDOS.filter(p => p.sinImprimir && !p.tickets.length && p.estado !== 'Cancelado' && !p.impresaSrv);
+  if (viejas.length) h += '<div class="alertas">' + viejas.map(p => '<div class="aviso mal">La comanda <b>' + esc(p.folio) + '</b> (mesa ' + esc(p.mesa) + ', ' + esc(hace(Date.parse(p.hora))) + ') nunca salió impresa. <button class="b mini" data-generar="' + esc(p.id) + '">Imprimir ahora</button></div>').join('') + '</div>';
+  const hoyP = PEDIDOS.filter(p => !p.prueba && p.hora.startsWith(hoyStr())).slice().reverse();
+  const sinEst = [...new Set(hoyP.filter(p => p.estado !== 'Cancelado').flatMap(p => lista(p.alertas).filter(esSinEstacion).map(a => a.replace(/ no tiene estación.*$/, ''))))];
+  if (sinEst.length) h += '<div class="alertas"><div class="aviso info">⚠ <b>Sin estación:</b> ' + esc(sinEst.join(', ')) + '. Solo salen en la cuenta de Caja; ningún ticket de cocina los lleva. Asigna cada categoría a su estación en <button class="b mini" data-ver="reglas">⚙️ Reglas</button></div></div>';
+  const conAlerta = hoyP.filter(p => alertasPropias(p).length && p.estado !== 'Cancelado').slice(0, 4);
+  if (conAlerta.length) h += '<div class="alertas">' + conAlerta.map(p => '<div class="aviso info">⚠ <b>' + esc(p.folio) + '</b> (mesa ' + esc(p.mesa) + '): ' + esc(alertasPropias(p).join(' · ')) + '</div>').join('') + '</div>';
+  h += '<div class="tit-sec"><h2>Comandas de hoy</h2><span class="chico">' + hoyP.length + '</span></div><div class="panel">' + (hoyP.length ? hoyP.slice(0, 12).map(p => {
+    const est = estadoPedido(p);
+    return '<div class="fila-m"><b style="font:800 18px var(--titulo)">' + esc(p.folio.slice(-4)) + '</b><span class="crece chico">Mesa ' + esc(p.mesa) + ' · ' + esc(p.mesera) + ' · <b>' + pesos(p.total) + '</b><br><span class="suave">' + esc(hace(Date.parse(p.hora))) + (p.origen === 'linea' ? ' · en línea' : '') + '</span></span>' + chipImpresion(p) + '<span class="etq e-' + est + '">' + est + '</span>'
+      + (est === 'Nueva' || est === 'Recibida' ? '<button class="b mini" data-lista="' + esc(p.id) + '">✔ Lista</button>' : '') + '</div>';
+  }).join('') : '<p class="suave" style="margin:0">Todavía no llega ninguna comanda hoy.</p>') + '</div>';
+  h += '<div class="tit-sec"><h2>Meseras</h2><span class="chico">' + MESERAS.filter(m => m.activa).length + ' activas</span></div><div class="panel">' + (MESERAS.length ? MESERAS.map(m => {
+    const nb = n => (estacion('burrero' + n) || { nombre: 'Equipo ' + n }).nombre;
+    return '<div class="fila-m"><span class="punto-g' + (m.conectada ? ' on' : '') + '"></span><span class="crece"><b>' + esc(m.nombre) + '</b> <span class="chico suave">@' + esc(m.usuario) + (m.activa ? '' : ' · desactivada') + ' · ' + (m.conectada ? 'conectada' : m.visto_en ? 'vista ' + esc(hace(Date.parse(m.visto_en))).toLowerCase() : 'nunca ha entrado') + '</span></span>'
+      + '<select data-meq="' + esc(m.id) + '" style="width:auto"><option value="1"' + (m.equipo === 1 ? ' selected' : '') + '>' + esc(nb(1)) + '</option><option value="2"' + (m.equipo === 2 ? ' selected' : '') + '>' + esc(nb(2)) + '</option></select>'
+      + '<button class="b mini" data-mclave="' + esc(m.id) + '">Cambiar contraseña</button><button class="b mini' + (m.activa ? ' mal' : '') + '" data-mact="' + esc(m.id) + '" data-val="' + (m.activa ? 0 : 1) + '">' + (m.activa ? 'Desactivar' : 'Activar') + '</button></div>';
+  }).join('') : '<p class="suave" style="margin:0">Todavía no se ha dado de alta ninguna mesera. Pásales el enlace y el código de abajo: cada una se da de alta sola desde su celular.</p>') + '</div>';
+  const enlace = location.href.replace(/duena\.html.*$/, 'mesera.html').replace(/\/duena\/?$/, '/mesera');
+  h += '<h2>Pedidos en línea · datos para depositar</h2><div class="panel"><div class="chico suave" style="margin-bottom:6px">Esto le aparece al cliente junto con su código. Escribe el banco, la CLABE y el titular tal como deben verse.</div><textarea id="txDeposito" rows="3" maxlength="400" placeholder="Banco · CLABE · Titular" data-dep="1" style="width:100%">' + esc(DEP_BORRADOR != null ? DEP_BORRADOR : DEPOSITO) + '</textarea><div class="fila" style="margin-top:8px"><button class="b" data-guardar-dep="1">Guardar datos</button>' + (DEPOSITO ? '' : '<span class="chico" style="color:var(--aviso)">Sin esto, la página le dice al cliente que pida los datos por WhatsApp.</span>') + '</div></div>';
+  h += '<h2>Para que las meseras entren</h2><div class="panel"><div class="fila"><div class="crece"><div class="chico suave">Código de altas (se escribe una vez, al darse de alta)</div><span class="codigo">' + esc(CODIGO) + '</span></div><button class="b" data-codigo="nuevo">Código nuevo al azar</button><button class="b" data-codigo="manual">Poner uno</button></div>'
+    + '<div class="chico suave" style="margin-top:10px">Enlace de la mesera: <b style="word-break:break-all">' + esc(enlace) + '</b> <button class="b mini" data-copiar="' + esc(enlace) + '">Copiar</button></div>'
+    + '<div class="chico suave" style="margin-top:6px">Si alguien que no debe llegó a saber el código, cámbialo: las que ya tienen usuario no se afectan.</div></div>';
+  pon('v-panel', h);
+}
+
+/* ---------- Cuentas por mesa ---------- */
+function resumenHoy() {
+  const h = hoyStr(), peds = PEDIDOS.filter(p => !p.prueba && p.hora.startsWith(h) && p.estado !== 'Cancelado');
+  const c = { Efectivo: 0, Tarjeta: 0, Transferencia: 0, total: 0, porCobrar: 0, comandas: peds.length };
+  for (const p of peds) { if (p.cobro) { c[p.cobro.metodo] = (c[p.cobro.metodo] || 0) + p.cobro.monto; c.total += p.cobro.monto; } else c.porCobrar += p.total; }
+  return c;
+}
+function lineaCuentaHtml(g) { return '<div class="lin"><span class="q2">' + g.qty + '</span><span class="crece">' + esc(g.nombre) + '<div class="chico suave">' + esc(g.mods.join(' · ')) + '</div></span><span>' + monto2(g.importe) + '</span></div>'; }
+function entregaHtml(e, tel) {
+  if (!e || !(e.calle || e.colonia)) return tel ? '<div class="chico" style="margin:6px 0">Tel: ' + esc(tel) + '</div>' : '';
+  const mapa = (typeof e.lat === 'number' && typeof e.lng === 'number') ? ' · <a href="https://www.google.com/maps?q=' + e.lat + ',' + e.lng + '" target="_blank" rel="noopener">📍 Ver en el mapa</a>' : '';
+  return '<div class="aviso info chico" style="margin:6px 0">🛵 <b>Entrega a domicilio</b><br>' + esc(e.calle || '') + (e.colonia ? ', col. ' + esc(e.colonia) : '') + (e.referencia ? '<br>Ref: ' + esc(e.referencia) : '') + (tel ? '<br>Tel: <b>' + esc(tel) + '</b>' : '') + mapa + '</div>';
+}
+function pintarCuentas() {
+  const cs = mesasAbiertas().map(cuentaMesa).filter(c => c.comandas).sort((a, b) => (b.pedida ? 1 : 0) - (a.pedida ? 1 : 0)), r = resumenHoy();
+  let h = '<div class="panel oscuro"><h3 style="margin-top:0;color:#fff">Cobros del turno</h3><div class="kpis"><div class="kpi"><div class="t">Efectivo</div><div class="v">' + pesos(r.Efectivo) + '</div></div><div class="kpi"><div class="t">Tarjeta</div><div class="v">' + pesos(r.Tarjeta) + '</div></div><div class="kpi"><div class="t">Transferencia</div><div class="v">' + pesos(r.Transferencia) + '</div></div><div class="kpi"><div class="t">Total cobrado</div><div class="v" style="color:var(--acento)">' + pesos(r.total) + '</div></div></div><div class="chico" style="margin-top:8px;color:#c6cdd8">Por cobrar en comandas abiertas de hoy: ' + pesos(r.porCobrar) + ' · Las comandas de prueba no cuentan.</div></div>';
+  if (!cs.length) h += '<div class="panel"><p class="suave" style="margin:0">Ninguna mesa tiene cuenta abierta.</p></div>';
+  h += '<div class="grid2">' + cs.map(c => {
+    const t = TICKETS.slice().reverse().find(x => x.tipo === 'cuenta' && x.mesa === c.mesa);
+    const detalle = c.hayPersonas
+      ? c.personas.map(pr => '<div class="fila" style="margin-top:8px"><b class="crece" style="font:800 16px var(--titulo);text-transform:uppercase">' + nomPers(pr.persona) + '</b><b>' + monto2(pr.subtotal) + '</b></div>' + pr.renglones.map(lineaCuentaHtml).join('')).join('')
+      : c.renglones.map(lineaCuentaHtml).join('');
+    const botones = c.hayPersonas
+      ? '<div class="fila"><button class="b prim crece" data-cuenta="' + esc(c.mesa) + '" data-modo="persona">🧾 Cuenta por persona</button><button class="b crece" data-cuenta="' + esc(c.mesa) + '" data-modo="junta">🧾 Cuenta junta</button></div>'
+      : '<button class="b prim" style="width:100%" data-cuenta="' + esc(c.mesa) + '" data-modo="junta">🧾 Imprimir cuenta</button>';
+    return '<div class="mesa-card"' + (c.pedida ? ' style="border-color:var(--acento2);box-shadow:0 0 0 3px #f2b70555"' : '') + '><div class="cab"><b>Mesa ' + esc(c.mesa) + '</b><span>' + monto2(c.total) + '</span></div><div class="cuerpo">'
+      + (c.pedida ? '<div class="aviso info" style="margin-top:0">🔔 La mesera pidió la cuenta a las ' + esc(horaDe(c.pedida)) + '</div>' : '')
+      + '<div class="chico suave">' + c.comandas + ' comanda' + (c.comandas === 1 ? '' : 's') + ' · desde ' + esc(horaDe(c.desde)) + ' · ' + esc(c.meseras.join(', ')) + (c.prueba ? ' · <b>incluye pruebas</b>' : '') + '</div>'
+      + detalle
+      + '<div class="chico suave" style="margin:6px 0">' + (t ? 'Cuenta enviada a las ' + esc(horaDe(t.hora)) : 'Cuenta aún no impresa') + '</div>'
+      + botones
+      + '<div class="fila" style="margin-top:8px"><select data-metodo-pago="' + esc(c.mesa) + '" style="width:auto"><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option></select><input type="number" inputmode="decimal" min="0" step="any" placeholder="Recibido" data-recibido="' + esc(c.mesa) + '" style="width:120px"><button class="b" data-cobrar="' + esc(c.mesa) + '">💵 Cobrar mesa</button></div></div></div>';
+  }).join('') + '</div>';
+  pon('v-cuentas', h);
+}
+
+/* ---------- Historial ---------- */
+let abiertos = new Set();
+function pintarHistorial() {
+  const peds = PEDIDOS.slice().reverse().slice(0, 60);
+  let h = peds.length ? peds.map(p => {
+    const ab = abiertos.has(p.id), est = estadoPedido(p);
+    let x = '<div class="panel"><div class="fila" data-ped="' + esc(p.id) + '" style="cursor:pointer"><b style="font:800 20px var(--titulo)">' + esc(p.folio) + '</b>' + (p.prueba ? '<span class="etq">Prueba</span>' : '') + (p.origen === 'linea' ? '<span class="etq e-Recibida">En línea</span>' : '') + '<span class="crece chico suave">Mesa ' + esc(p.mesa) + ' · ' + esc(p.mesera) + ' · ' + pesos(p.total) + '</span>' + chipImpresion(p) + '<span class="etq e-' + est + '">' + est + '</span><span class="chico suave">' + esc(hace(Date.parse(p.hora))) + '</span></div>';
+    if (ab) {
+      x += (hayPersonas(p.items) ? porPersona(p.items) : [[-1, p.items]]).map(([per, its]) => (per >= 0 ? '<div style="margin-top:8px;font:800 15px var(--titulo);text-transform:uppercase">' + nomPers(per) + '</div>' : '') + its.map(it => '<div class="lin"><span class="q2">' + it.qty + '</span><span class="crece">' + esc(it.nombre) + '<div class="chico suave">' + esc(it.mods.join(' · ')) + (it.nota ? ' · ' + esc(it.nota) : '') + '</div></span><span>' + pesos(it.precio * it.qty) + '</span></div>').join('')).join('');
+      if (p.nota) x += '<div class="chico">Nota: ' + esc(p.nota) + '</div>';
+      lista(p.alertas).forEach(a => x += '<div class="chico" style="color:var(--aviso)">⚠ ' + esc(a) + '</div>');
+      x += p.tickets.map(id => { const t = ticket(id); if (!t) return ''; const e = estacion(t.destino), abT = abiertos.has('t:' + id);
+        return '<div style="margin-top:8px"><div class="fila"><b>' + esc(e ? e.nombre : t.destino) + '</b> N.º ' + t.n + ' <span class="etq e-' + t.estado + '">' + t.estado + '</span>' + (t.metodo ? '<span class="chico suave">' + esc(t.metodo) + ' ' + esc(horaDe(t.enviadoEn)) + '</span>' : '') + '<span class="crece"></span><button class="b mini" data-vt="' + id + '">' + (abT ? 'Ocultar' : 'Ver') + '</button><button class="b mini" data-imp-tk="' + id + '">' + (t.estado === 'Enviado' ? 'Reimprimir' : 'Imprimir') + '</button></div>' + (abT ? '<pre class="ticket">' + esc(textoVista(renglonesDe(t))) + '</pre>' : '') + '</div>'; }).join('');
+      if (!p.tickets.length && !p.prueba) x += '<div class="fila" style="margin-top:8px"><span class="chico suave crece">' + (p.impresaSrv ? 'Esta comanda se imprimió desde otro aparato o antes de abrir esta página.' : 'Esta comanda no tiene tickets.') + '</span><button class="b mini" data-generar="' + esc(p.id) + '">Generar e imprimir tickets</button></div>';
+      x += '<div class="fila" style="margin-top:10px">' + (p.estado !== 'Cancelado' && !p.lista ? '<button class="b mini" data-lista="' + esc(p.id) + '">✔ Marcar lista</button>' : '') + (p.estado !== 'Cancelado' && !p.cobro ? '<button class="b mini mal" data-cancelar="' + esc(p.id) + '">Cancelar comanda</button>' : '') + (p.cobro ? '<span class="chico">Cobrada con ' + esc(String(p.cobro.metodo).toLowerCase()) + ' a las ' + esc(horaDe(p.cobro.hora)) + (p.cobro.referencia ? ' · ref. ' + esc(p.cobro.referencia) : '') + '</span><button class="b mini" data-quitar-cobro="' + esc(p.id) + '">Quitar cobro</button>' : '') + '</div>';
+    }
+    return x + '</div>';
+  }).join('') : '<div class="panel"><p class="suave" style="margin:0">Todavía no hay comandas en este aparato.</p></div>';
+  pon('v-historial', h + '<div id="msgHist"></div>');
+}
+
+
+/* ---------- Reglas ---------- */
+function pintarReglas() {
+  const sin = productosSinEstacion();
+  let h = (sin.length ? '<div class="aviso info">⚠️ <b>Sin estación:</b> ' + esc(sin.join(', ')) + '. Hoy salen solo en la cuenta de Caja. Marque abajo qué estación los prepara. (Es una decisión de Los Metates; esta página no la inventa.)</div>' : '<div class="aviso ok">Todos los platillos activos tienen estación.</div>')
+    + '<h2>Estaciones</h2><div class="grid2">' + CFG.estaciones.map(e => '<div class="panel"><div class="fila"><b class="crece" style="font:800 20px var(--titulo)">' + e.numero + '. ' + esc(e.nombre) + '</b><span class="chico suave">' + ({ caja: 'Caja', prep: 'Preparación', burrero: 'Burrero (por equipo)' })[e.tipo] + '</span></div>'
+      + '<div class="chico suave" style="margin:4px 0">' + esc(e.descripcion || '') + '</div>'
+      + '<label class="cks" style="margin:4px 0"><input type="checkbox" data-rencendida="' + esc(e.id) + '"' + (e.encendida ? ' checked' : '') + '> En servicio (si se apaga, sus tickets quedan detenidos)</label>'
+      + '<label class="et">Recibe todo de la categoría</label><div class="cks">' + CFG.categorias.map(k => '<label><input type="checkbox" data-rcat="' + esc(e.id) + '" value="' + esc(k) + '"' + (e.recibeCategorias.includes(k) ? ' checked' : '') + '> ' + esc(k) + '</label>').join('') + '</div>'
+      + '<details><summary>Platillos sueltos (' + e.recibeProductos.length + ')</summary><div class="cks">' + CFG.productos.map(p => '<label><input type="checkbox" data-rprod="' + esc(e.id) + '" value="' + esc(p.id) + '"' + (e.recibeProductos.includes(p.id) ? ' checked' : '') + '> ' + esc(p.nombre) + '</label>').join('') + '</div></details></div>').join('') + '</div>'
+    + '<h2>Pie de la cuenta</h2><div class="panel"><label class="et" for="inPie">Texto al pie de la cuenta (opcional)</label><input type="text" id="inPie" maxlength="120" value="' + esc(CFG.pieCuenta) + '" placeholder="Por ejemplo: Gracias por su visita"><p class="chico suave" style="margin-bottom:0">Las meseras y sus equipos (Burrero 1 o 2) se manejan en el <b>Panel</b>. Las mesas y la carta vienen del archivo de configuración del negocio.</p></div>'
+    + '<div class="fila"><button class="b mal" data-restablecer="1">Restablecer a los valores de Los Metates</button></div>'
+    + '<h2>Carta</h2><div class="panel"><p class="chico suave" style="margin-top:0">' + esc(CFG.carta.fuente) + '. ' + esc(CFG.carta.nota) + ' Los precios no se editan aquí; vienen de la carta.</p></div>';
+  $('v-reglas').innerHTML = h;
+}
+
+/* =====================================================================
+   Eventos
+   ===================================================================== */
+const pronto = () => { ultimaSync = 0; };
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); const d = b ? b.dataset : {};
+  if (b && b.id === 'bEntrarD') { entrarDuena(); return; }
+  if (b && b.id === 'bCrear') { crearDuena(); return; }
+  if (b && b.id === 'bSalir') { salirDuena(); return; }
+  if (d.ver) { ver(d.ver); return; }
+  if (!b) { const cab = ev.target.closest('[data-ped]'); if (cab) { const f = cab.dataset.ped; abiertos.has(f) ? abiertos.delete(f) : abiertos.add(f); pintarHistorial(); } return; }
+  /* Panel: turno y pedidos en línea */
+  if (d.iniciar) {
+    const quiereBle = PREF.metodo === 'ble' && bleSoporte() && !BLE.A && !BLE.B;
+    const pBle = quiereBle ? elegirBle('A').then(() => '', e => textoErrorBle(e)) : Promise.resolve('');     // el selector de impresora se abre dentro de este mismo toque
+    b.disabled = true;
+    try {
+      const r = await rpc('mt_duena_turno', { t: SES.token, abrir: true });
+      if (r.ok) { TURNO = { abierto: true, desde: TURNO.desde || new Date().toISOString() }; aviso('Turno abierto. Las meseras ya pueden mandar comandas.', 'ok'); pronto(); }
+      else aviso(r.msg, 'mal');
+    } catch (e) { aviso(textoRed(e), 'mal'); }
+    const err = await pBle; if (err) aviso('La impresora no se conectó: ' + err + ' Toque «Conectar impresora» cuando esté lista.', 'info');
+    b.disabled = false; refrescar(); return;
+  }
+  if (d.turno === 'cerrar') {
+    const mesas = mesasAbiertas().length, pend = pendientesHoy().length;
+    if (!confirm('¿Cerrar el turno?\n\nLas meseras ya no podrán mandar comandas (lo ya mandado se conserva).' + (mesas ? '\nHay ' + mesas + ' mesa(s) con cuenta sin cobrar.' : '') + (pend ? '\nHay ' + pend + ' ticket(s) sin imprimir.' : ''))) return;
+    try { const r = await rpc('mt_duena_turno', { t: SES.token, abrir: false }); if (r.ok) { TURNO = { abierto: false, desde: TURNO.desde }; aviso('Turno cerrado.', 'ok'); pronto(); } else aviso(r.msg, 'mal'); } catch (e) { aviso(textoRed(e), 'mal'); }
+    refrescar(); return;
+  }
+  if (d.lineaOk) {
+    b.disabled = true;
+    try { const r = await rpc('mt_duena_linea', { t: SES.token, id: d.lineaOk, accion: 'confirmar' }); if (r.ok) { aviso('Transferencia confirmada. La comanda ' + r.folio + ' va a la impresora.', 'ok'); LINEAS = LINEAS.filter(l => l.id !== d.lineaOk); } else aviso(r.msg, 'mal'); pronto(); } catch (e) { aviso(textoRed(e), 'mal'); b.disabled = false; }
+    refrescar(); return;
+  }
+  if (d.lineaNo) {
+    const motivo = prompt('¿Por qué se rechaza? (opcional; solo lo ves tú)', ''); if (motivo === null) return;
+    try { const r = await rpc('mt_duena_linea', { t: SES.token, id: d.lineaNo, accion: 'rechazar', motivo }); if (r.ok) { LINEAS = LINEAS.filter(l => l.id !== d.lineaNo); aviso('Pedido rechazado.', 'ok'); } else aviso(r.msg, 'mal'); pronto(); } catch (e) { aviso(textoRed(e), 'mal'); }
+    refrescar(); return;
+  }
+  if (d.lista) { const p = pedidoId(d.lista); if (p) { marcarLista(p); refrescar(); } return; }
+  if (d.generar) {
+    const p = pedidoId(d.generar); if (!p) return;
+    const tks = p.tickets.length ? p.tickets.map(ticket).filter(t => t && t.tipo === 'comanda' && t.estado !== 'Cancelado') : generarTickets(p, p.sinImprimir ? [] : ['REIMPRESIÓN']);
+    p.sinImprimir = false; const res = await imprimirTickets(tks, { todos: true }); revisarImpresas(); aviso(res.msg, res.ok ? 'ok' : 'mal'); refrescar(); return;
+  }
+  /* Panel: meseras y código */
+  if (d.mclave) {
+    const m = MESERAS.find(x => x.id === d.mclave); const nueva = prompt('Nueva contraseña para ' + (m ? m.nombre : 'la mesera') + ' (mínimo 4 letras o números):', ''); if (!nueva) return;
+    try { const r = await rpc('mt_duena_mesera', { t: SES.token, id: d.mclave, clave: nueva }); aviso(r.ok ? 'Contraseña cambiada. Si estaba dentro, tendrá que entrar otra vez.' : r.msg, r.ok ? 'ok' : 'mal'); } catch (e) { aviso(textoRed(e), 'mal'); } return;
+  }
+  if (d.mact !== undefined) {
+    const m = MESERAS.find(x => x.id === d.mact), act = d.val === '1';
+    if (!act && !confirm('¿Desactivar a ' + (m ? m.nombre : 'esta mesera') + '? Se le cierra la sesión y ya no puede entrar.')) return;
+    try { const r = await rpc('mt_duena_mesera', { t: SES.token, id: d.mact, activa: act }); if (r.ok) { if (m) m.activa = act; pronto(); } else aviso(r.msg, 'mal'); } catch (e) { aviso(textoRed(e), 'mal'); } refrescar(); return;
+  }
+  if (d.guardarDep) {
+    const t = (($('txDeposito') || {}).value || '').trim().slice(0, 400);
+    try { const r = await rpc('mt_duena_deposito', { t: SES.token, texto: t }); if (r.ok) { DEPOSITO = t; DEP_BORRADOR = null; aviso(t ? 'Datos de depósito guardados.' : 'Datos de depósito borrados.', 'ok'); } else aviso(r.msg, 'mal'); } catch (e) { aviso(textoRed(e), 'mal'); } refrescar(); return;
+  }
+  if (d.codigo) {
+    let nuevo = ''; if (d.codigo === 'manual') { nuevo = prompt('Código nuevo (4 a 12 letras o números):', ''); if (!nuevo) return; }
+    try { const r = await rpc('mt_duena_codigo', { t: SES.token, nuevo }); if (r.ok) { CODIGO = r.codigo_altas; aviso('Código de altas nuevo: ' + CODIGO, 'ok'); } else aviso(r.msg, 'mal'); } catch (e) { aviso(textoRed(e), 'mal'); } refrescar(); return;
+  }
+  if (d.copiar) { try { await navigator.clipboard.writeText(d.copiar); aviso('Enlace copiado.', 'ok'); } catch (e) { aviso('No se pudo copiar; selecciónalo a mano.', 'info'); } return; }
+  /* Cuentas */
+  if (d.cuenta) {
+    const c = crearCuenta(d.cuenta, d.modo === 'persona');
+    if (!c.ok) { aviso(c.error, 'mal'); return; }
+    const res = PREF.metodo === 'ninguno' ? { ok: true, msg: 'Cuenta guardada (método: solo guardar).' } : await imprimirTickets([c.ticket], { todos: true });
+    aviso('Mesa ' + d.cuenta + ': ' + res.msg, res.ok ? 'ok' : 'mal'); pintarCabecera(); return;
+  }
+  if (d.cobrar) {
+    const mesa = d.cobrar, met = document.querySelector('[data-metodo-pago="' + mesa + '"]').value, rec = document.querySelector('[data-recibido="' + mesa + '"]').value;
+    const r = cobrarMesa(mesa, met, rec);
+    if (!r.ok) { aviso(r.error, 'mal'); return; }
+    aviso('Mesa ' + mesa + ' cobrada: ' + monto2(r.total) + ' con ' + met.toLowerCase() + (r.cambio != null ? '. Cambio: ' + monto2(r.cambio) : '') + '.', 'ok'); refrescar(); return;
+  }
+  /* Historial */
+  if (d.vt) { const k = 't:' + d.vt; abiertos.has(k) ? abiertos.delete(k) : abiertos.add(k); pintarHistorial(); return; }
+  if (d.impTk) {
+    const t0 = ticket(d.impTk); if (!t0) return;
+    let t = t0; if (t0.estado === 'Enviado') { const m = (t0.marcas || []).filter(x => x !== 'REIMPRESIÓN'); t = nuevoTicket(t0.origen, t0.destino, { folio: t0.folio, mesa: t0.mesa, mesera: t0.mesera }, t0.cuerpo, ['REIMPRESIÓN'].concat(m), 'reimpresion'); const p = PEDIDOS.find(x => x.folio === t0.folio); if (p) p.tickets.push(t.id); guardarDatos(); }
+    const res = await imprimirTickets([t], { todos: true }); pintarHistorial(); const mh = $('msgHist'); if (mh) mh.innerHTML = '<div class="aviso ' + (res.ok ? 'ok' : 'mal') + '">' + esc(res.msg) + '</div>'; return;
+  }
+  if (d.quitarCobro) { const p = pedidoId(d.quitarCobro); if (p && confirm('¿Quitar el cobro de ' + p.folio + '?')) { quitarCobro(p); refrescar(); } return; }
+  if (d.cancelar) {
+    if (!confirm('¿Cancelar la comanda? Las estaciones que ya la recibieron reciben un ticket "CANCELADO · NO PREPARAR".')) return;
+    const r = cancelarPedido(d.cancelar); refrescar();
+    if (!r.ok) { aviso(r.error, 'mal'); return; }
+    if (r.avisos.length && PREF.metodo !== 'ninguno') { const res = await imprimirTickets(r.avisos, { todos: true }); aviso('Cancelada. ' + res.msg, res.ok ? 'ok' : 'mal'); } else aviso('Comanda cancelada.', 'ok');
+    refrescar(); return;
+  }
+  /* Impresión */
+  if (d.prueba) { const res = await imprimirTickets([ticketPruebaCorta()], { metodo: d.prueba, todos: true }); msgImp(res); return; }
+  if (d.flujo) { const r = pedidoDePrueba(); if (!r.ok) { msgImp({ ok: false, msg: r.error }); return; } const res = await imprimirTickets(r.tickets, { todos: true }); msgImp({ ok: res.ok, msg: 'Comanda de prueba ' + r.ped.folio + ' creada. ' + res.msg }); pintarCabecera(); return; }
+  if (d.pest) { const tk = probarEstacion(d.pest); const res = await imprimirTickets([tk], { todos: true }); msgImp(res); return; }
+  if (d.ble) {
+    const mb = $('msgBle');
+    try { await elegirBle(d.ble); const t = 'Impresora ' + d.ble + ' conectada: ' + BLE[d.ble].nombre + '.'; if (mb) mb.innerHTML = '<div class="aviso ok">' + esc(t) + ' Haga una "Prueba corta → Bluetooth" para ver salir el papel.</div>'; else aviso(t, 'ok'); }
+    catch (e) { log('BLE ' + d.ble + ': ' + e.name + ' ' + e.message); if (mb) mb.innerHTML = '<div class="aviso mal">' + esc(textoErrorBle(e)) + '</div>'; else aviso(textoErrorBle(e), 'mal'); }
+    refrescar(); return;
+  }
+  if (d.pendientes) {
+    const mb = $('msgBle'); if (PREF.metodo !== 'ble') { const t = 'Elija "Bluetooth directo" como método (en Impresión) para imprimir los pendientes.'; if (mb) mb.innerHTML = '<div class="aviso info">' + esc(t) + '</div>'; else aviso(t, 'info'); return; }
+    const r = await imprimirPendientes(true); if (mb) mb.innerHTML = '<div class="aviso ' + (r.ok ? 'ok' : 'mal') + '">' + esc(r.msg) + '</div>'; else aviso(r.msg, r.ok ? 'ok' : 'mal'); refrescar(); return;
+  }
+  if (d.puerto) { try { await elegirPuerto(d.puerto); $('estP' + d.puerto).textContent = '✔ conectada'; } catch (e) { msgImp({ ok: false, msg: textoErrorSerial(e) }); } return; }
+  if (d.respaldo) { const txt = JSON.stringify({ version: VERSION, fecha: iso(), pedidos: PEDIDOS, tickets: TICKETS, acciones: ACC }, null, 1); try { await navigator.clipboard.writeText(txt); msgImp({ ok: true, msg: 'Respaldo copiado (' + PEDIDOS.length + ' comandas).' }); } catch (e) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = 'metates-respaldo-' + hoyStr() + '.json'; a.click(); msgImp({ ok: true, msg: 'Respaldo descargado como archivo.' }); } return; }
+  if (d.borrar) { if (!confirm('¿Borrar las comandas de PRUEBA de este aparato? Las comandas reales no se tocan.')) return; const ids = new Set(PEDIDOS.filter(p => p.prueba).flatMap(p => p.tickets)); PEDIDOS = PEDIDOS.filter(p => !p.prueba); TICKETS = TICKETS.filter(t => !ids.has(t.id)); guardarDatos(); msgImp({ ok: true, msg: 'Comandas de prueba borradas.' }); pintarCabecera(); return; }
+  if (d.copiarDiag) { const txt = textoDiag(); try { await navigator.clipboard.writeText(txt); msgImp({ ok: true, msg: 'Diagnóstico copiado. Péguelo en el chat.' }); } catch (e) { const r = document.createRange(); r.selectNodeContents($('diag')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); msgImp({ ok: true, msg: 'Seleccionado: use "Copiar" del menú.' }); } return; }
+  /* Reglas */
+  if (d.restablecer) { if (!confirm('¿Volver a las estaciones de Los Metates? Se pierden los cambios hechos en Reglas.')) return; localStorage.removeItem(LSK.cfg); CFG = armarCfg(null); pintarReglas(); return; }
+});
+document.addEventListener('input', ev => { if (ev.target && ev.target.id === 'txDeposito') DEP_BORRADOR = ev.target.value; });
+document.addEventListener('change', async ev => {
+  const t = ev.target, d = t.dataset;
+  if (d.meq) { try { const r = await rpc('mt_duena_mesera', { t: SES.token, id: d.meq, equipo: +t.value }); if (r.ok) { const m = MESERAS.find(x => x.id === d.meq); if (m) m.equipo = +t.value; aviso('Equipo cambiado: sus próximas comandas salen en ese burrero.', 'ok'); } else aviso(r.msg, 'mal'); } catch (e) { aviso(textoRed(e), 'mal'); } return; }
+  if (t.id === 'selMetodo') { PREF.metodo = t.value; guardarPref(); pintarCabecera(); return; }
+  if (t.id === 'ckAuto') { PREF.auto = t.checked; guardarPref(); return; }
+  if (t.id === 'ckSonido') { PREF.sonido = t.checked; guardarPref(); if (t.checked) { audioInit(); beep(1); } return; }
+  if (t.id === 'ckSinAc') { PREF.sinAcentos = t.checked; guardarPref(); return; }
+  if (t.id === 'selVel') { PREF.bleVel = t.value; guardarPref(); return; }
+  if (t.id === 'selBaud') { PREF.baudios = parseInt(t.value, 10); guardarPref(); return; }
+  if (d.imprime) { PREF.imprimeAqui[d.imprime] = t.checked; guardarPref(); return; }
+  if (d.slot) { PREF.slot[d.slot] = t.value; guardarPref(); return; }
+  const est = id => estacion(id);
+  if (d.rencendida) { est(d.rencendida).encendida = t.checked; guardarCfg(); return; }
+  if (d.rcat) { const e = est(d.rcat); e.recibeCategorias = t.checked ? [...new Set(e.recibeCategorias.concat([t.value]))] : e.recibeCategorias.filter(x => x !== t.value); guardarCfg(); pintarReglas(); return; }
+  if (d.rprod) { const e = est(d.rprod); e.recibeProductos = t.checked ? [...new Set(e.recibeProductos.concat([t.value]))] : e.recibeProductos.filter(x => x !== t.value); guardarCfg(); const ab = [...document.querySelectorAll('#v-reglas details')].map(x => x.open); pintarReglas(); document.querySelectorAll('#v-reglas details').forEach((x, i) => { x.open = ab[i]; }); return; }
+  if (t.id === 'inPie') { CFG.pieCuenta = t.value.trim(); guardarCfg(); return; }
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { if (ev.target.id === 'eClave') entrarDuena(); else if (ev.target.id === 'cClave2') crearDuena(); } });
+
+/* ---------- Arranque ---------- */
+if (!lsOk) $('avisoStorage').classList.remove('oculto');
+if ('serial' in navigator) navigator.serial.getPorts().then(ps => { if (ps.length === 1) { PUERTOS.A = ps[0]; log('puerto autorizado reutilizado como impresora A'); } }).catch(() => { });
+if ('serial' in navigator && navigator.serial.addEventListener) navigator.serial.addEventListener('disconnect', e => { for (const s of ['A', 'B']) if (PUERTOS[s] === e.target) { PUERTOS[s] = null; log('la impresora ' + s + ' se desconectó'); } });
+for (const tk of TICKETS) if (tk.estado === 'Imprimiendo') { tk.estado = 'Pendiente'; tk.fallo = 'Se interrumpió al mandarse (la página se cerró o se recargó).'; }
+bleArranque().then(() => bleEstadoUI());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { pedirWakeLock(); if (SES) { pronto(); if (PREF.metodo === 'ble') { for (const s of ['A', 'B']) if (!BLE[s] && BLEDEV[s]) bleReconectar(s, BLEDEV[s], 1); imprimirPendientes(false); } } } });
+window.addEventListener('online', () => { if (SES) pronto(); });
+$('fechaEntrega').textContent = '14 de diciembre de 2026';
+log(VERSION + ' iniciada; método ' + PREF.metodo);
+pintarNav();
+if (!CONFIG_OK) mostrarLogin('lgConfig'); else if (SES) { mostrarApp(); sincronizar(); } else decidirLogin();
+
+</script>
+</body>
+</html>
