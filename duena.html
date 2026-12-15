@@ -115,6 +115,13 @@ button.b.bien{background:var(--ok);border-color:#1f6e30;color:#fff;font-weight:8
 .e-Recibida{background:#dbe8f7;color:#1a4f8b}.e-Nueva-s{background:#fff3cf;color:var(--aviso)}
 .tit-sec{display:flex;align-items:baseline;gap:10px}.tit-sec h2{margin:14px 0 8px}.tit-sec .chico{margin-left:auto}
 @media(max-width:900px){.codigo{font-size:34px}}
+.cobro{margin-top:10px;padding-top:8px;border-top:1px dashed var(--borde)}.cobro .bloq{opacity:.5}
+.vfila{display:grid;grid-template-columns:minmax(0,1fr) 52px 86px;gap:8px;align-items:start;padding:6px 0;border-bottom:1px solid #eee}
+.vfila .n{min-width:0}.vfila .c{text-align:right;font:800 18px var(--titulo)}.vfila .m{text-align:right}
+.vbar{height:7px;border-radius:4px;background:var(--acento);margin-top:4px}
+.vpod{display:inline-block;min-width:30px;font-size:20px}
+.vhoras{display:flex;align-items:flex-end;gap:6px;min-height:120px;overflow-x:auto}.vhoras>div{flex:1;min-width:44px;max-width:90px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;text-align:center}
+.vhoras i{display:block;width:70%;background:var(--acento);border-radius:4px 4px 0 0}
 
 #resultado{position:fixed;bottom:14px;right:14px;width:min(430px,calc(100vw - 28px));z-index:70;pointer-events:none;display:flex;flex-direction:column-reverse}
 #resultado .aviso{pointer-events:auto;box-shadow:0 6px 18px rgba(0,0,0,.25)}
@@ -168,6 +175,7 @@ button.b.bien{background:var(--ok);border-color:#1f6e30;color:#fff;font-weight:8
       <div id="avisoStorage" class="aviso mal oculto">Este navegador no deja guardar datos en este aparato (modo privado o archivo bloqueado). Lo que ya está en el servidor no se pierde, pero lo de la impresión sí.</div>
       <section id="v-panel" class="vista"></section>
       <section id="v-cuentas" class="vista oculto"></section>
+      <section id="v-ventas" class="vista oculto"></section>
       <section id="v-historial" class="vista oculto"></section>
       <section id="v-impresion" class="vista oculto"></section>
       <section id="v-reglas" class="vista oculto"></section>
@@ -182,7 +190,7 @@ button.b.bien{background:var(--ok);border-color:#1f6e30;color:#fff;font-weight:8
 <script>
 'use strict';
 const VERSION = 'Panel de la dueña 1.0';
-const BASE = {"negocio":"Taquería Los Metates","ciudad":"Tepic","mesas":["1","2","3","4","5","6","7","8"],"categorias":["Tacos","Quesadillas","Vampiros","Burros","Pellizcadas","Sincronizadas","Extras","Bebidas"],"productos":[{"id":"t-taco","nombre":"Tacos","cat":"Tacos","precio":32,"desc":"Maíz o harina; asada, chorizo o mixto.","activo":true,"opciones":[{"clave":"tortilla","nombre":"Tortilla","tipo":"una","valores":[{"v":"maiz","nombre":"De maíz"},{"v":"harina","nombre":"De harina"}],"pred":"maiz"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"pepino","nombre":"Sin pepino"},{"v":"rabanos","nombre":"Sin rábanos"},{"v":"limon","nombre":"Sin limón"}],"pred":[]},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"En el taco"},{"v":"aparte","nombre":"Aparte"}],"pred":"aparte"}],"combinaciones":[{"cuando":{"tortilla":"maiz","carne":"asada"},"precio":32},{"cuando":{"tortilla":"maiz","carne":"chorizo"},"precio":35},{"cuando":{"tortilla":"maiz","carne":"mixto"},"precio":35},{"cuando":{"tortilla":"harina","carne":"asada"},"precio":45},{"cuando":{"tortilla":"harina","carne":"chorizo"},"precio":50},{"cuando":{"tortilla":"harina","carne":"mixto"},"precio":50}],"desde":true,"admiteExtras":true},{"id":"t-nayar","nombre":"Taco Nayar","cat":"Tacos","precio":95,"desc":"Tortilla grande.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"pepino","nombre":"Sin pepino"},{"v":"rabanos","nombre":"Sin rábanos"},{"v":"limon","nombre":"Sin limón"}],"pred":[]},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"En el taco"},{"v":"aparte","nombre":"Aparte"}],"pred":"aparte"}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"q-quesadilla","nombre":"Quesadillas","cat":"Quesadillas","precio":70,"desc":"Maíz o harina; asada, chorizo o mixta.","activo":true,"opciones":[{"clave":"tortilla","nombre":"Tortilla","tipo":"una","valores":[{"v":"maiz","nombre":"De maíz"},{"v":"harina","nombre":"De harina"}],"pred":"maiz"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixta","nombre":"Mixta"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"tortilla":"maiz","carne":"asada"},"precio":70},{"cuando":{"tortilla":"maiz","carne":"chorizo"},"precio":75},{"cuando":{"tortilla":"maiz","carne":"mixta"},"precio":75},{"cuando":{"tortilla":"harina","carne":"asada"},"precio":75},{"cuando":{"tortilla":"harina","carne":"chorizo"},"precio":80},{"cuando":{"tortilla":"harina","carne":"mixta"},"precio":80}],"desde":true,"admiteExtras":true},{"id":"qm-natural","nombre":"Quesadilla de maíz natural","cat":"Quesadillas","precio":50,"desc":"","activo":true,"opciones":[{"clave":"tortilla","nombre":"Tortilla","tipo":"una","valores":[{"v":"maiz","nombre":"De maíz"},{"v":"harina","nombre":"De harina"}],"pred":"maiz"}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"q-metate","nombre":"Quesadilla Metate","cat":"Quesadillas","precio":130,"desc":"Tortilla grande con costra de queso, carne a elegir y frijol.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"carne":"asada"},"precio":130},{"cuando":{"carne":"chorizo"},"precio":130},{"cuando":{"carne":"mixto"},"precio":140}],"desde":true,"admiteExtras":true},{"id":"v-vampiro","nombre":"Vampiro","cat":"Vampiros","precio":55,"desc":"Con o sin queso; asada, chorizo o mixto.","activo":true,"opciones":[{"clave":"queso","nombre":"Queso","tipo":"una","valores":[{"v":"sin","nombre":"Sin queso"},{"v":"con","nombre":"Con queso"}],"pred":"sin"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"queso":"sin","carne":"asada"},"precio":55},{"cuando":{"queso":"sin","carne":"chorizo"},"precio":60},{"cuando":{"queso":"sin","carne":"mixto"},"precio":60},{"cuando":{"queso":"con","carne":"asada"},"precio":60},{"cuando":{"queso":"con","carne":"chorizo"},"precio":65},{"cuando":{"queso":"con","carne":"mixto"},"precio":65}],"desde":false,"admiteExtras":true},{"id":"b-metate","nombre":"Burro Metate","cat":"Burros","precio":150,"desc":"Costra de queso, carne al carbón, arroz o frijol. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"ambos"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":10}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-metatito","nombre":"Burro Metatito","cat":"Burros","precio":83,"desc":"Chico. No lleva aderezo; agregarlo cuesta $20.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"ambos"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":5}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"sin","nombre":"Sin aderezo"},{"v":"suave","nombre":"Suave · chipotle","extra":20},{"v":"picante","nombre":"Picante · habanero","extra":20}],"pred":"sin"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-compostela","nombre":"Burro Compostela","cat":"Burros","precio":200,"desc":"Con chile relleno. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"ambos"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":10}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"chile-relleno","nombre":"Sin chile relleno"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-sanblas","nombre":"Burro San Blas","cat":"Burros","precio":240,"desc":"Camarón y carne, arroz, Philadelphia o aguacate. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"arroz"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"philadelphia","nombre":"Sin Philadelphia"},{"v":"aguacate","nombre":"Sin aguacate"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-bahia","nombre":"Burro Bahía","cat":"Burros","precio":270,"desc":"Solo camarón, Philadelphia, aguacate y arroz. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"philadelphia","nombre":"Sin Philadelphia"},{"v":"aguacate","nombre":"Sin aguacate"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-tepic","nombre":"Burro Tepic","cat":"Burros","precio":235,"desc":"Philadelphia y carne a elegir. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":10}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"philadelphia","nombre":"Sin Philadelphia"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-ixtlan","nombre":"Burro Ixtlán","cat":"Burros","precio":215,"desc":"Sin salsas: solo su aderezo a elegir.","activo":true,"opciones":[{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"salchicha-jumbo","nombre":"Sin salchicha jumbo"},{"v":"chorizo","nombre":"Sin chorizo"},{"v":"papas","nombre":"Sin papas"},{"v":"queso-para-nachos","nombre":"Sin queso para nachos"},{"v":"cheetos-flamin-hot","nombre":"Sin Cheetos Flamin Hot"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-xalisco","nombre":"Burro Xalisco","cat":"Burros","precio":240,"desc":"Jamón, torta de huevo, salchicha, asada. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"torta","nombre":"Torta de huevo","tipo":"una","valores":[{"v":"con","nombre":"Con torta de huevo"},{"v":"sin","nombre":"Sin torta de huevo"}],"pred":"con"},{"clave":"verdura","nombre":"Verdura","tipo":"una","valores":[{"v":"con","nombre":"Con verdura"},{"v":"sin","nombre":"Sin verdura"}],"pred":"con"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"jamon","nombre":"Sin jamón"},{"v":"salchicha-jumbo","nombre":"Sin salchicha jumbo"},{"v":"queso-amarillo","nombre":"Sin queso amarillo"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-nayar","nombre":"Burro Nayar","cat":"Burros","precio":690,"desc":"Todas las salsas, siempre aparte. Hasta 4 aderezos incluidos.","activo":true,"opciones":[{"clave":"aderezos","nombre":"Aderezos (4 incluidos)","tipo":"una","valores":[{"v":"2s2p","nombre":"2 suaves y 2 picantes"},{"v":"4s","nombre":"4 suaves"},{"v":"4p","nombre":"4 picantes"},{"v":"3s1p","nombre":"3 suaves y 1 picante"},{"v":"1s3p","nombre":"1 suave y 3 picantes"}],"pred":"2s2p"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"chiles-rellenos","nombre":"Sin chiles rellenos"},{"v":"philadelphia","nombre":"Sin Philadelphia"},{"v":"aguacate","nombre":"Sin aguacate"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"p-pellizcada","nombre":"Pellizcadas","cat":"Pellizcadas","precio":55,"desc":"Chica o grande; asada, chorizo o mixta.","activo":true,"opciones":[{"clave":"tamano","nombre":"Tamaño","tipo":"una","valores":[{"v":"chica","nombre":"Chica"},{"v":"grande","nombre":"Grande"}],"pred":"chica"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"tamano":"chica","carne":"asada"},"precio":55},{"cuando":{"tamano":"chica","carne":"chorizo"},"precio":55},{"cuando":{"tamano":"chica","carne":"mixto"},"precio":60},{"cuando":{"tamano":"grande","carne":"asada"},"precio":85},{"cuando":{"tamano":"grande","carne":"chorizo"},"precio":85},{"cuando":{"tamano":"grande","carne":"mixto"},"precio":90}],"desde":true,"admiteExtras":true},{"id":"s-metate","nombre":"Sincronizada Metate","cat":"Sincronizadas","precio":180,"desc":"2 tortillas grandes, costra de queso, frijol y carne.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"carne":"asada"},"precio":180},{"cuando":{"carne":"chorizo"},"precio":180},{"cuando":{"carne":"mixto"},"precio":190}],"desde":true,"admiteExtras":true},{"id":"s-nayar","nombre":"Sincronizada Nayar","cat":"Sincronizadas","precio":370,"desc":"Base de guacamole, carne a elegir, bañada con aderezo.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"}],"pred":"adentro"}],"combinaciones":[{"cuando":{"carne":"asada"},"precio":370},{"cuando":{"carne":"chorizo"},"precio":370},{"cuando":{"carne":"mixto"},"precio":380}],"desde":true,"admiteExtras":true},{"id":"ex-aderezo","nombre":"Aderezo extra","cat":"Extras","precio":20,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-guacamole","nombre":"Orden de guacamole","cat":"Extras","precio":80,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-cebollita","nombre":"Orden de cebollita guisada","cat":"Extras","precio":40,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-cebollita-media","nombre":"1/2 orden de cebollita guisada","cat":"Extras","precio":25,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-chorizo","nombre":"Pieza de chorizo","cat":"Extras","precio":40,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-tortilla","nombre":"Tortilla extra","cat":"Extras","precio":5,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-agua","nombre":"Agua fresca 1/2 L","cat":"Bebidas","precio":25,"desc":"Del sabor del día.","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-agua-1l","nombre":"Agua fresca 1 L","cat":"Bebidas","precio":40,"desc":"Del sabor del día.","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-refresco","nombre":"Refresco","cat":"Bebidas","precio":30,"desc":"","activo":true,"opciones":[{"clave":"refresco","nombre":"Refresco","tipo":"una","valores":[{"v":"coca","nombre":"Coca-Cola"},{"v":"coca-zero","nombre":"Coca-Cola Zero"},{"v":"fresca","nombre":"Fresca"},{"v":"sprite","nombre":"Sprite"},{"v":"mundet","nombre":"Sidral Mundet"},{"v":"delaware","nombre":"Delaware Punch"},{"v":"fuze-durazno","nombre":"Fuze Tea durazno"},{"v":"fuze-limon","nombre":"Fuze Tea limón"}],"pred":"coca"}],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-jugo","nombre":"Jugo","cat":"Bebidas","precio":30,"desc":"","activo":true,"opciones":[{"clave":"jugo","nombre":"Jugo","tipo":"una","valores":[{"v":"durazno","nombre":"Durazno"},{"v":"manzana","nombre":"Manzana"}],"pred":"durazno"}],"combinaciones":[],"desde":false,"admiteExtras":false}],"estaciones":[{"id":"caja","numero":1,"nombre":"Caja / Mostrador","tipo":"caja","encendida":false,"descripcion":"Recibe la cuenta de cada comanda con precios y total. Las bebidas las sirve Caja / Mostrador.","recibeCategorias":["Bebidas"],"recibeProductos":[],"notas":{},"sumarPorNota":false},{"id":"tortillera","numero":2,"nombre":"Tortillera","tipo":"prep","encendida":false,"descripcion":"Surte las tortillas a Burrero 1 y Burrero 2.","recibeCategorias":["Burros"],"recibeProductos":[],"notas":{},"sumarPorNota":false},{"id":"cocina","numero":3,"nombre":"Cocina","tipo":"prep","encendida":false,"descripcion":"Trae los ingredientes de los burros, solo de los burros.","recibeCategorias":["Burros"],"recibeProductos":[],"notas":{},"sumarPorNota":false},{"id":"burrero1","numero":4,"nombre":"Burrero 1","tipo":"burrero","encendida":false,"descripcion":"Arma los burros. Hace equipo con 2 meseras.","recibeCategorias":["Burros"],"recibeProductos":[],"notas":{},"sumarPorNota":false},{"id":"burrero2","numero":5,"nombre":"Burrero 2","tipo":"burrero","encendida":false,"descripcion":"Arma los burros. Hace equipo con 2 meseras.","recibeCategorias":["Burros"],"recibeProductos":[],"notas":{},"sumarPorNota":false}],"extras":[{"id":"aderezo","nombre":"Aderezo extra","precio":20},{"id":"guacamole","nombre":"Guacamole","precio":80},{"id":"cebollita","nombre":"Cebollita guisada","precio":40},{"id":"cebollita-media","nombre":"1/2 orden de cebollita","precio":25},{"id":"chorizo","nombre":"Pieza de chorizo","precio":40},{"id":"tortilla","nombre":"Tortilla extra","precio":5}],"carta":{"fuente":"taqueria-los-metates-pedidos.html (enviado por Miguel el 12-dic-2026)","nota":"Precios y opciones tal como vienen en esa página."}};
+const BASE = {"negocio":"Taquería Los Metates","ciudad":"Tepic","mesas":["1","2","3","4","5","6","7","8"],"categorias":["Tacos","Quesadillas","Vampiros","Burros","Pellizcadas","Sincronizadas","Extras","Bebidas"],"productos":[{"id":"t-taco","nombre":"Tacos","cat":"Tacos","precio":32,"desc":"Maíz o harina; asada, chorizo o mixto.","activo":true,"opciones":[{"clave":"tortilla","nombre":"Tortilla","tipo":"una","valores":[{"v":"maiz","nombre":"De maíz"},{"v":"harina","nombre":"De harina"}],"pred":"maiz"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"pepino","nombre":"Sin pepino"},{"v":"rabanos","nombre":"Sin rábanos"},{"v":"limon","nombre":"Sin limón"}],"pred":[]},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"En el taco"},{"v":"aparte","nombre":"Aparte"},{"nombre":"Comer aquí","v":"mesa","oculta":["salsas"],"aviso":"Las salsas las toman de la mesa."}],"pred":"aparte"}],"combinaciones":[{"cuando":{"tortilla":"maiz","carne":"asada"},"precio":32},{"cuando":{"tortilla":"maiz","carne":"chorizo"},"precio":35},{"cuando":{"tortilla":"maiz","carne":"mixto"},"precio":35},{"cuando":{"tortilla":"harina","carne":"asada"},"precio":45},{"cuando":{"tortilla":"harina","carne":"chorizo"},"precio":50},{"cuando":{"tortilla":"harina","carne":"mixto"},"precio":50}],"desde":true,"admiteExtras":true},{"id":"t-nayar","nombre":"Taco Nayar","cat":"Tacos","precio":95,"desc":"Tortilla grande.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"pepino","nombre":"Sin pepino"},{"v":"rabanos","nombre":"Sin rábanos"},{"v":"limon","nombre":"Sin limón"}],"pred":[]},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"En el taco"},{"v":"aparte","nombre":"Aparte"},{"nombre":"Comer aquí","v":"mesa","oculta":["salsas"],"aviso":"Las salsas las toman de la mesa."}],"pred":"aparte"}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"q-quesadilla","nombre":"Quesadillas","cat":"Quesadillas","precio":70,"desc":"Maíz o harina; asada, chorizo o mixta.","activo":true,"opciones":[{"clave":"tortilla","nombre":"Tortilla","tipo":"una","valores":[{"v":"maiz","nombre":"De maíz"},{"v":"harina","nombre":"De harina"}],"pred":"maiz"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixta","nombre":"Mixta"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"},{"nombre":"Comer aquí","v":"mesa","oculta":["salsas"],"aviso":"Las salsas las toman de la mesa."}],"pred":"adentro"}],"combinaciones":[{"cuando":{"tortilla":"maiz","carne":"asada"},"precio":70},{"cuando":{"tortilla":"maiz","carne":"chorizo"},"precio":75},{"cuando":{"tortilla":"maiz","carne":"mixta"},"precio":75},{"cuando":{"tortilla":"harina","carne":"asada"},"precio":75},{"cuando":{"tortilla":"harina","carne":"chorizo"},"precio":80},{"cuando":{"tortilla":"harina","carne":"mixta"},"precio":80}],"desde":true,"admiteExtras":true},{"id":"qm-natural","nombre":"Quesadilla de maíz natural","cat":"Quesadillas","precio":50,"desc":"","activo":true,"opciones":[{"clave":"tortilla","nombre":"Tortilla","tipo":"una","valores":[{"v":"maiz","nombre":"De maíz"},{"v":"harina","nombre":"De harina"}],"pred":"maiz"}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"q-metate","nombre":"Quesadilla Metate","cat":"Quesadillas","precio":130,"desc":"Tortilla grande con costra de queso, carne a elegir y frijol.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"},{"nombre":"Comer aquí","v":"mesa","oculta":["salsas"],"aviso":"Las salsas las toman de la mesa."}],"pred":"adentro"}],"combinaciones":[{"cuando":{"carne":"asada"},"precio":130},{"cuando":{"carne":"chorizo"},"precio":130},{"cuando":{"carne":"mixto"},"precio":140}],"desde":true,"admiteExtras":true},{"id":"v-vampiro","nombre":"Vampiro","cat":"Vampiros","precio":55,"desc":"Con o sin queso; asada, chorizo o mixto.","activo":true,"opciones":[{"clave":"queso","nombre":"Queso","tipo":"una","valores":[{"v":"sin","nombre":"Sin queso"},{"v":"con","nombre":"Con queso"}],"pred":"sin"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"},{"nombre":"Comer aquí","v":"mesa","oculta":["salsas"],"aviso":"Las salsas las toman de la mesa."}],"pred":"adentro"}],"combinaciones":[{"cuando":{"queso":"sin","carne":"asada"},"precio":55},{"cuando":{"queso":"sin","carne":"chorizo"},"precio":60},{"cuando":{"queso":"sin","carne":"mixto"},"precio":60},{"cuando":{"queso":"con","carne":"asada"},"precio":60},{"cuando":{"queso":"con","carne":"chorizo"},"precio":65},{"cuando":{"queso":"con","carne":"mixto"},"precio":65}],"desde":false,"admiteExtras":true},{"id":"b-metate","nombre":"Burro Metate","cat":"Burros","precio":150,"desc":"Costra de queso, carne al carbón, arroz o frijol. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"ambos"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":10}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"},{"nombre":"Comer aquí","v":"mesa","oculta":["salsas"],"aviso":"Las salsas las toman de la mesa."}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-metatito","nombre":"Burro Metatito","cat":"Burros","precio":83,"desc":"Chico. No lleva aderezo; agregarlo cuesta $20.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"ambos"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":5}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"},{"nombre":"Comer aquí","v":"mesa","oculta":["salsas"],"aviso":"Las salsas las toman de la mesa."}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"sin","nombre":"Sin aderezo"},{"v":"suave","nombre":"Suave · chipotle","extra":20},{"v":"picante","nombre":"Picante · habanero","extra":20}],"pred":"sin"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-compostela","nombre":"Burro Compostela","cat":"Burros","precio":200,"desc":"Con chile relleno. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"ambos"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":10}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"},{"nombre":"Comer aquí","v":"mesa","oculta":["salsas"],"aviso":"Las salsas las toman de la mesa."}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"chile-relleno","nombre":"Sin chile relleno"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-sanblas","nombre":"Burro San Blas","cat":"Burros","precio":240,"desc":"Camarón y carne, arroz, Philadelphia o aguacate. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"base","nombre":"Base","tipo":"una","valores":[{"v":"ambos","nombre":"Arroz y frijol"},{"v":"arroz","nombre":"Solo arroz"},{"v":"frijol","nombre":"Solo frijol"}],"pred":"arroz"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"},{"nombre":"Comer aquí","v":"mesa","oculta":["salsas"],"aviso":"Las salsas las toman de la mesa."}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"philadelphia","nombre":"Sin Philadelphia"},{"v":"aguacate","nombre":"Sin aguacate"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-bahia","nombre":"Burro Bahía","cat":"Burros","precio":270,"desc":"Solo camarón, Philadelphia, aguacate y arroz. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"},{"nombre":"Comer aquí","v":"mesa","oculta":["salsas"],"aviso":"Las salsas las toman de la mesa."}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"philadelphia","nombre":"Sin Philadelphia"},{"v":"aguacate","nombre":"Sin aguacate"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-tepic","nombre":"Burro Tepic","cat":"Burros","precio":235,"desc":"Philadelphia y carne a elegir. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto","extra":10}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"},{"nombre":"Comer aquí","v":"mesa","oculta":["salsas"],"aviso":"Las salsas las toman de la mesa."}],"pred":"adentro"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"philadelphia","nombre":"Sin Philadelphia"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-ixtlan","nombre":"Burro Ixtlán","cat":"Burros","precio":215,"desc":"Sin salsas: solo su aderezo a elegir.","activo":true,"opciones":[{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"salchicha-jumbo","nombre":"Sin salchicha jumbo"},{"v":"chorizo","nombre":"Sin chorizo"},{"v":"papas","nombre":"Sin papas"},{"v":"queso-para-nachos","nombre":"Sin queso para nachos"},{"v":"cheetos-flamin-hot","nombre":"Sin Cheetos Flamin Hot"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-xalisco","nombre":"Burro Xalisco","cat":"Burros","precio":240,"desc":"Jamón, torta de huevo, salchicha, asada. Incluye 1 aderezo.","activo":true,"opciones":[{"clave":"torta","nombre":"Torta de huevo","tipo":"una","valores":[{"v":"con","nombre":"Con torta de huevo"},{"v":"sin","nombre":"Sin torta de huevo"}],"pred":"con"},{"clave":"verdura","nombre":"Verdura","tipo":"una","valores":[{"v":"con","nombre":"Con verdura"},{"v":"sin","nombre":"Sin verdura"}],"pred":"con"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"jamon","nombre":"Sin jamón"},{"v":"salchicha-jumbo","nombre":"Sin salchicha jumbo"},{"v":"queso-amarillo","nombre":"Sin queso amarillo"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"b-nayar","nombre":"Burro Nayar","cat":"Burros","precio":690,"desc":"Todas las salsas, siempre aparte. Hasta 4 aderezos incluidos.","activo":true,"opciones":[{"clave":"aderezos","nombre":"Aderezos (4 incluidos)","tipo":"una","valores":[{"v":"2s2p","nombre":"2 suaves y 2 picantes"},{"v":"4s","nombre":"4 suaves"},{"v":"4p","nombre":"4 picantes"},{"v":"3s1p","nombre":"3 suaves y 1 picante"},{"v":"1s3p","nombre":"1 suave y 3 picantes"}],"pred":"2s2p"},{"clave":"quitar","nombre":"Quitar","tipo":"varias","valores":[{"v":"costra-de-queso","nombre":"Sin costra de queso"},{"v":"chiles-rellenos","nombre":"Sin chiles rellenos"},{"v":"philadelphia","nombre":"Sin Philadelphia"},{"v":"aguacate","nombre":"Sin aguacate"}],"pred":[]}],"combinaciones":[],"desde":false,"admiteExtras":true},{"id":"p-pellizcada","nombre":"Pellizcadas","cat":"Pellizcadas","precio":55,"desc":"Chica o grande; asada, chorizo o mixta.","activo":true,"opciones":[{"clave":"tamano","nombre":"Tamaño","tipo":"una","valores":[{"v":"chica","nombre":"Chica"},{"v":"grande","nombre":"Grande"}],"pred":"chica"},{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"},{"nombre":"Comer aquí","v":"mesa","oculta":["salsas"],"aviso":"Las salsas las toman de la mesa."}],"pred":"adentro"}],"combinaciones":[{"cuando":{"tamano":"chica","carne":"asada"},"precio":55},{"cuando":{"tamano":"chica","carne":"chorizo"},"precio":55},{"cuando":{"tamano":"chica","carne":"mixto"},"precio":60},{"cuando":{"tamano":"grande","carne":"asada"},"precio":85},{"cuando":{"tamano":"grande","carne":"chorizo"},"precio":85},{"cuando":{"tamano":"grande","carne":"mixto"},"precio":90}],"desde":true,"admiteExtras":true},{"id":"s-metate","nombre":"Sincronizada Metate","cat":"Sincronizadas","precio":180,"desc":"2 tortillas grandes, costra de queso, frijol y carne.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"},{"nombre":"Comer aquí","v":"mesa","oculta":["salsas"],"aviso":"Las salsas las toman de la mesa."}],"pred":"adentro"}],"combinaciones":[{"cuando":{"carne":"asada"},"precio":180},{"cuando":{"carne":"chorizo"},"precio":180},{"cuando":{"carne":"mixto"},"precio":190}],"desde":true,"admiteExtras":true},{"id":"s-nayar","nombre":"Sincronizada Nayar","cat":"Sincronizadas","precio":370,"desc":"Base de guacamole, carne a elegir, bañada con aderezo.","activo":true,"opciones":[{"clave":"carne","nombre":"Carne","tipo":"una","valores":[{"v":"asada","nombre":"Asada"},{"v":"chorizo","nombre":"Chorizo"},{"v":"mixto","nombre":"Mixto"}],"pred":"asada"},{"clave":"aderezo","nombre":"Aderezo","tipo":"una","valores":[{"v":"suave","nombre":"Suave · chipotle"},{"v":"picante","nombre":"Picante · habanero"}],"pred":"suave"},{"clave":"salsas","nombre":"Salsas","tipo":"varias","valores":[{"v":"suave","nombre":"Suave"},{"v":"picante","nombre":"Picante"},{"v":"guacamole","nombre":"Guacamole"}],"pred":[]},{"clave":"salsasDonde","nombre":"Salsas van","tipo":"una","valores":[{"v":"adentro","nombre":"Adentro"},{"v":"aparte","nombre":"Aparte"},{"nombre":"Comer aquí","v":"mesa","oculta":["salsas"],"aviso":"Las salsas las toman de la mesa."}],"pred":"adentro"}],"combinaciones":[{"cuando":{"carne":"asada"},"precio":370},{"cuando":{"carne":"chorizo"},"precio":370},{"cuando":{"carne":"mixto"},"precio":380}],"desde":true,"admiteExtras":true},{"id":"ex-aderezo","nombre":"Aderezo extra","cat":"Extras","precio":20,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-guacamole","nombre":"Orden de guacamole","cat":"Extras","precio":80,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-cebollita","nombre":"Orden de cebollita guisada","cat":"Extras","precio":40,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-cebollita-media","nombre":"1/2 orden de cebollita guisada","cat":"Extras","precio":25,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-chorizo","nombre":"Pieza de chorizo","cat":"Extras","precio":40,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"ex-tortilla","nombre":"Tortilla extra","cat":"Extras","precio":5,"desc":"","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-agua","nombre":"Agua fresca 1/2 L","cat":"Bebidas","precio":25,"desc":"Del sabor del día.","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-agua-1l","nombre":"Agua fresca 1 L","cat":"Bebidas","precio":40,"desc":"Del sabor del día.","activo":true,"opciones":[],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-refresco","nombre":"Refresco","cat":"Bebidas","precio":30,"desc":"","activo":true,"opciones":[{"clave":"refresco","nombre":"Refresco","tipo":"una","valores":[{"v":"coca","nombre":"Coca-Cola"},{"v":"coca-zero","nombre":"Coca-Cola Zero"},{"v":"fresca","nombre":"Fresca"},{"v":"sprite","nombre":"Sprite"},{"v":"mundet","nombre":"Sidral Mundet"},{"v":"delaware","nombre":"Delaware Punch"},{"v":"fuze-durazno","nombre":"Fuze Tea durazno"},{"v":"fuze-limon","nombre":"Fuze Tea limón"}],"pred":"coca"}],"combinaciones":[],"desde":false,"admiteExtras":false},{"id":"beb-jugo","nombre":"Jugo","cat":"Bebidas","precio":30,"desc":"","activo":true,"opciones":[{"clave":"jugo","nombre":"Jugo","tipo":"una","valores":[{"v":"durazno","nombre":"Durazno"},{"v":"manzana","nombre":"Manzana"}],"pred":"durazno"}],"combinaciones":[],"desde":false,"admiteExtras":false}],"estaciones":[{"id":"caja","numero":1,"nombre":"Caja / Mostrador","tipo":"caja","encendida":false,"descripcion":"Recibe la cuenta de cada comanda con precios y total. Las bebidas las sirve Caja / Mostrador.","recibeCategorias":["Bebidas"],"recibeProductos":[],"notas":{},"sumarPorNota":false},{"id":"tortillera","numero":2,"nombre":"Tortillera","tipo":"prep","encendida":false,"descripcion":"Surte las tortillas a Burrero 1 y Burrero 2.","recibeCategorias":["Burros"],"recibeProductos":[],"notas":{},"sumarPorNota":false},{"id":"cocina","numero":3,"nombre":"Cocina","tipo":"prep","encendida":false,"descripcion":"Trae los ingredientes de los burros, solo de los burros.","recibeCategorias":["Burros"],"recibeProductos":[],"notas":{},"sumarPorNota":false},{"id":"burrero1","numero":4,"nombre":"Burrero 1","tipo":"burrero","encendida":false,"descripcion":"Arma los burros. Hace equipo con 2 meseras.","recibeCategorias":["Burros"],"recibeProductos":[],"notas":{},"sumarPorNota":false},{"id":"burrero2","numero":5,"nombre":"Burrero 2","tipo":"burrero","encendida":false,"descripcion":"Arma los burros. Hace equipo con 2 meseras.","recibeCategorias":["Burros"],"recibeProductos":[],"notas":{},"sumarPorNota":false}],"extras":[{"id":"aderezo","nombre":"Aderezo extra","precio":20},{"id":"guacamole","nombre":"Guacamole","precio":80},{"id":"cebollita","nombre":"Cebollita guisada","precio":40},{"id":"cebollita-media","nombre":"1/2 orden de cebollita","precio":25},{"id":"chorizo","nombre":"Pieza de chorizo","precio":40},{"id":"tortilla","nombre":"Tortilla extra","precio":5}],"carta":{"fuente":"taqueria-los-metates-pedidos.html (enviado por Miguel el 12-dic-2026)","nota":"Precios y opciones tal como vienen en esa página."}};
 const CP850 = {"Ç":128,"ü":129,"é":130,"â":131,"ä":132,"à":133,"å":134,"ç":135,"ê":136,"ë":137,"è":138,"ï":139,"î":140,"ì":141,"Ä":142,"Å":143,"É":144,"æ":145,"Æ":146,"ô":147,"ö":148,"ò":149,"û":150,"ù":151,"ÿ":152,"Ö":153,"Ü":154,"ø":155,"£":156,"Ø":157,"×":158,"ƒ":159,"á":160,"í":161,"ó":162,"ú":163,"ñ":164,"Ñ":165,"ª":166,"º":167,"¿":168,"®":169,"¬":170,"½":171,"¼":172,"¡":173,"«":174,"»":175,"░":176,"▒":177,"▓":178,"│":179,"┤":180,"Á":181,"Â":182,"À":183,"©":184,"╣":185,"║":186,"╗":187,"╝":188,"¢":189,"¥":190,"┐":191,"└":192,"┴":193,"┬":194,"├":195,"─":196,"┼":197,"ã":198,"Ã":199,"╚":200,"╔":201,"╩":202,"╦":203,"╠":204,"═":205,"╬":206,"¤":207,"ð":208,"Ð":209,"Ê":210,"Ë":211,"È":212,"ı":213,"Í":214,"Î":215,"Ï":216,"┘":217,"┌":218,"█":219,"▄":220,"¦":221,"Ì":222,"▀":223,"Ó":224,"ß":225,"Ô":226,"Ò":227,"õ":228,"Õ":229,"µ":230,"þ":231,"Þ":232,"Ú":233,"Û":234,"Ù":235,"ý":236,"Ý":237,"¯":238,"´":239,"­":240,"±":241,"‗":242,"¾":243,"¶":244,"§":245,"÷":246,"¸":247,"°":248,"¨":249,"·":250,"¹":251,"³":252,"²":253,"■":254," ":255};
 /* =====================================================================
    Utilidades y reglas de precio (iguales en la mesera y en la dueña)
@@ -221,11 +229,18 @@ const eleccionesPred = p => { const e = {}; for (const o of lista(p.opciones)) e
 const tieneArmado = p => lista(p.opciones).length > 0 || (p.admiteExtras && CFG.extras.length > 0);
 const claveRen = r => r.pid + '|' + JSON.stringify(r.elecciones) + '|' + r.extras.slice().sort().join(',') + '|' + r.nota + '|' + (r.persona || 0);
 
+/* Un valor de la carta puede esconder otras opciones del mismo platillo ("oculta": ["salsas"]).
+   Ejemplo: "Comer aquí" esconde las salsas, porque en la mesa ya hay de todas. Lo escondido no se cobra ni se imprime. */
+const opcionOculta = (p, o, elec) => lista(p.opciones).some(x => x !== o && lista(x.valores).some(v => lista(v.oculta).includes(o.clave)
+  && (x.tipo === 'una' ? ((elec || {})[x.clave] || x.pred) === v.v : lista((elec || {})[x.clave]).includes(v.v))));
+const limpiarOcultas = (p, elec) => { for (const o of lista(p.opciones)) if (opcionOculta(p, o, elec)) elec[o.clave] = o.tipo === 'una' ? o.pred : []; };
+
 /* Precio de un renglón (misma regla que la central: Precio-Renglon) */
 function precioRenglon(p, elec, extrasIn) {
   elec = elec || {};
   const sel = {}, mods = [], cargos = []; let suma = 0;
   for (const o of lista(p.opciones)) {
+    if (opcionOculta(p, o, elec)) { sel[o.clave] = o.tipo === 'una' ? o.pred : []; continue; }
     const vals = lista(o.valores);
     if (o.tipo === 'una') {
       const v = elec[o.clave] || o.pred;
@@ -314,7 +329,19 @@ let TICKETS = leer(LSK.tk, []);
 let CONT = leer(LSK.cont, null);
 let ACC = leer(LSK.acc, []);                      // acciones pendientes de mandar al servidor (impresa, lista, cobrar…)
 let PREF = Object.assign({ metodo: defMetodo(), auto: true, sinAcentos: false, imprimeAqui: {}, slot: {}, baudios: 9600, bleVel: 'segura', bleNombre: {}, bleId: {}, sonido: true }, leer(LSK.pref, {}));
-PREF.bleNombre = PREF.bleNombre || {}; PREF.bleId = PREF.bleId || {};
+PREF.bleNombre = PREF.bleNombre || {}; PREF.bleId = PREF.bleId || {}; PREF.slot = PREF.slot || {}; PREF.imprimeAqui = PREF.imprimeAqui || {};
+/* Impresoras de esta laptop: la dueña agrega y quita las que quiera y marca qué estaciones imprime cada una.
+   Cada impresora tiene una letra (A, B, C…): es su "lugar" en BLE / PUERTOS. Como máximo una por estación. */
+const IMP_LETRAS = 'ABCDEFG';
+if (!Array.isArray(PREF.impresoras) || !PREF.impresoras.length) {   // primera vez con esta versión: se conserva lo que ya había (A, y B si se usaba)
+  const ids = ['A']; if (PREF.bleNombre.B || PREF.bleId.B || Object.values(PREF.slot).includes('B')) ids.push('B');
+  PREF.impresoras = ids.map(id => ({ id, nombre: 'Impresora ' + id }));
+}
+const impIds = () => PREF.impresoras.map(i => i.id);
+const impNombre = id => { const i = PREF.impresoras.find(x => x.id === id); return (i && i.nombre) || 'Impresora ' + id; };
+const slotDe = est => { const s = PREF.slot[est]; return impIds().includes(s) ? s : (impIds()[0] || null); };   // sin asignar: la primera impresora
+const aquiImprime = est => PREF.imprimeAqui[est] !== false && !!slotDe(est);                                    // false: esa estación no sale en esta laptop
+const estsDe = id => CFG.estaciones.filter(e => aquiImprime(e.id) && slotDe(e.id) === id).map(e => e.nombre);
 const guardarPref = () => guardar(LSK.pref, PREF);
 function guardarDatos() {
   if (PEDIDOS.length > 400) PEDIDOS = PEDIDOS.slice(-400);
@@ -340,7 +367,7 @@ function log(m) { BIT.push(((Date.now() - T0) / 1000).toFixed(1) + 's  ' + m); i
 function textoDiag() {
   const ua = navigator.userAgent, chrome = (ua.match(/Chrome\/([\d.]+)/) || [])[1] || 'no';
   return [VERSION, 'Página: ' + location.protocol + '//' + (location.host || '(archivo local)') + '  contexto seguro: ' + window.isSecureContext, 'Servidor: ' + (API || '(sin configurar)') + '  en línea: ' + ONLINE + (ERR_SERV ? '  error: ' + ERR_SERV : ''),
-    'Chrome: ' + chrome + '  Windows: ' + /Windows/i.test(ua), 'Web Serial: ' + ('serial' in navigator) + '  Compartir: ' + ('share' in navigator), 'Bluetooth BLE: ' + !!navigator.bluetooth + '  getDevices: ' + !!(navigator.bluetooth && navigator.bluetooth.getDevices) + '  conectadas: ' + ['A', 'B'].map(s => s + '=' + (BLE[s] ? BLE[s].nombre : 'no')).join(' '),
+    'Chrome: ' + chrome + '  Windows: ' + /Windows/i.test(ua), 'Web Serial: ' + ('serial' in navigator) + '  Compartir: ' + ('share' in navigator), 'Bluetooth BLE: ' + !!navigator.bluetooth + '  getDevices: ' + !!(navigator.bluetooth && navigator.bluetooth.getDevices) + '  conectadas: ' + impIds().map(s => s + '=' + (BLE[s] ? BLE[s].nombre : 'no') + '[' + estsDe(s).join('+') + ']').join(' '),
     'Método: ' + PREF.metodo, 'Acciones por mandar: ' + ACC.length + '  Tickets pendientes: ' + pendientesHoy().length, 'UA: ' + ua, '--- bitácora ---'].concat(BIT).join('\n');
 }
 
@@ -652,12 +679,22 @@ function cuentaMesa(mesa) {
   const personas = hay ? porPersona(todos).map(([n, its]) => { const rs = agrupar(its); return { persona: n, renglones: rs, subtotal: r2(rs.reduce((s, x) => s + x.importe, 0)) }; }) : [];
   return { mesa, folios, meseras, renglones: agrupar(todos), total: r2(total), desde, prueba, comandas: folios.length, hayPersonas: hay, personas, pedida };
 }
+/* Cuentas por mesa: ① se imprime la cuenta (sale en el Mostrador), la mesera cobra en la mesa, ② la dueña registra el cobro.
+   El cobro solo se habilita si la cuenta ya salió y sigue vigente (si después se agrega algo, hay que imprimirla otra vez). */
+const SIN_CUENTA = new Set();   // mesas que la dueña decidió cobrar sin imprimir la cuenta (se olvida al cobrar o al recargar)
+function estadoCuenta(c) {
+  if (PREF.metodo === 'ninguno') { const g = TICKETS.some(x => x.tipo === 'cuenta' && x.mesa === c.mesa && x.estado !== 'Cancelado' && x.hora >= (c.desde || '')); return { t: null, nivel: g ? 'ok' : 'no' }; }
+  const t = TICKETS.slice().reverse().find(x => x.tipo === 'cuenta' && x.mesa === c.mesa && x.estado !== 'Cancelado' && x.hora >= (c.desde || ''));
+  if (!t) return { t: null, nivel: 'no' };
+  if (t.total != null && Math.abs(t.total - c.total) > 0.009) return { t, nivel: 'cambio' };
+  return { t, nivel: t.estado === 'Enviado' ? 'ok' : 'espera' };
+}
 function crearCuenta(mesa, porPers) {
   const caja = estCaja(); if (!caja) return { ok: false, error: 'No hay estación de Caja.' };
   const cta = cuentaMesa(mesa);
   if (!cta.comandas) return { ok: false, error: 'La mesa ' + mesa + ' no tiene cuenta abierta.' };
   const usarPers = !!porPers && cta.hayPersonas, modo = usarPers ? 'persona' : 'junta';
-  const reciente = TICKETS.slice().reverse().find(t => t.tipo === 'cuenta' && t.mesa === mesa && t.modo === modo && Date.now() - Date.parse(t.hora) < 4000);
+  const reciente = TICKETS.slice().reverse().find(t => t.tipo === 'cuenta' && t.mesa === mesa && t.modo === modo && Date.now() - Date.parse(t.hora) < 4000 && (t.total == null || Math.abs(t.total - cta.total) < 0.009));   // el anti doble toque solo vale si la cuenta no cambió
   if (reciente) return { ok: true, repetido: true, ticket: reciente, total: cta.total };
   const c = [R('CUENTA MESA ' + mesa, 'cg')];
   partir('Comandas: ' + cta.folios.join(', '), ANCHO, '          ').forEach(l => c.push(R(l)));
@@ -682,7 +719,7 @@ function crearCuenta(mesa, porPers) {
   if (CFG.pieCuenta) partir(CFG.pieCuenta, ANCHO).forEach(l => c.push(R(l, 'c')));
   const marcas = cta.prueba ? ['INCLUYE PEDIDOS DE PRUEBA'] : [];
   const ped = { folio: 'CUENTA-M' + mesa.replace(/[^A-Za-z0-9]/g, '') + '-' + iso().slice(11).replace(/:/g, ''), mesa, mesera: cta.meseras.join(', ') };
-  const tk = nuevoTicket(caja.id, caja.id, ped, c, marcas, 'cuenta'); tk.modo = modo;
+  const tk = nuevoTicket(caja.id, caja.id, ped, c, marcas, 'cuenta'); tk.modo = modo; tk.total = cta.total;   // lo que decía la cuenta impresa
   if (tk.estado === 'Detenido') tk.estado = 'Pendiente';             // la cuenta se pidió a propósito: sale aunque Caja esté apagada
   guardarDatos(); log('cuenta mesa ' + mesa + ' ' + pesos(cta.total));
   return { ok: true, ticket: tk, total: cta.total };
@@ -690,19 +727,21 @@ function crearCuenta(mesa, porPers) {
 function cobrarMesa(mesa, metodo, recibido) {
   if (!['Efectivo', 'Tarjeta', 'Transferencia'].includes(metodo)) return { ok: false, error: 'Forma de pago no válida.' };
   const peds = pedidosAbiertos(mesa); if (!peds.length) return { ok: false, error: 'La mesa ' + mesa + ' no tiene cuenta abierta.' };
-  const total = r2(peds.reduce((s, p) => s + p.total, 0)); let cambio = null;
+  const total = r2(peds.reduce((s, p) => s + p.total, 0)); let cambio = null, rec = null;
   if (metodo === 'Efectivo' && recibido !== '' && recibido != null) {
-    const rec = parseFloat(recibido);
+    rec = parseFloat(recibido);
     if (!(rec >= total)) return { ok: false, error: 'Lo recibido es menos que el total (' + monto2(total) + ').' };
     cambio = r2(rec - total);
   }
   const h = iso(), ts = new Date().toISOString();
   for (const p of peds) {
     p.cobro = { metodo, monto: p.total, hora: h, ts, mesa }; if (!p.lista) p.lista = h;
+    if (rec != null) { p.cobro.recibido = rec; p.cobro.cambio = cambio; p.cobro.mesaTotal = total; }   // lo que entregó el cliente por TODA la mesa (para el registro del efectivo)
     if (!p.prueba) acc(p.id, 'cobrar', p.cobro);
   }
-  guardarDatos(); log('cobro mesa ' + mesa + ' ' + metodo + ' ' + total);
-  return { ok: true, total, cambio, comandas: peds.length };
+  SIN_CUENTA.delete(mesa);
+  guardarDatos(); log('cobro mesa ' + mesa + ' ' + metodo + ' ' + total + (rec != null ? ' recibido ' + rec : ''));
+  return { ok: true, total, cambio, recibido: rec, comandas: peds.length };
 }
 function cancelarPedido(id) {
   const p = pedidoId(id); if (!p) return { ok: false, error: 'No se encontró la comanda.' };
@@ -739,7 +778,7 @@ async function vaciarAcc() {
   finally { vaciandoAcc = false; }
 }
 /* Una comanda cuenta como "impresa" para la mesera cuando salieron todos sus tickets de las estaciones que imprimen aquí */
-function ticketsDeAqui(p) { return p.tickets.map(ticket).filter(t => t && t.tipo === 'comanda' && !['Cancelado', 'Detenido'].includes(t.estado) && PREF.imprimeAqui[t.destino] !== false); }
+function ticketsDeAqui(p) { return p.tickets.map(ticket).filter(t => t && t.tipo === 'comanda' && !['Cancelado', 'Detenido'].includes(t.estado) && aquiImprime(t.destino)); }
 function revisarImpresas() {
   for (const p of PEDIDOS) {
     if (p.prueba || p.impresaSrv || p.estado === 'Cancelado' || !p.tickets.length) continue;
@@ -811,7 +850,7 @@ addEventListener('load',function(){ajustar();setTimeout(function(){print();},250
 }
 
 /* ----- Puerto COM (Web Serial): se abre y se cierra en cada trabajo, como hace la central ----- */
-const PUERTOS = { A: null, B: null };
+const PUERTOS = {};
 async function elegirPuerto(slot) {
   if (!('serial' in navigator)) throw Object.assign(new Error('Este navegador no permite puerto serie. Use Chrome o Edge en la laptop.'), { name: 'SinSerial' });
   PUERTOS[slot] = await navigator.serial.requestPort(); log('puerto ' + slot + ' elegido'); return PUERTOS[slot];
@@ -839,7 +878,7 @@ function textoErrorSerial(e) {
 const BLE_SERVICIOS = ['000018f0-0000-1000-8000-00805f9b34fb', '49535343-fe7d-4ae5-8fa9-9fafd205e455', '0000ff00-0000-1000-8000-00805f9b34fb', '0000ffe0-0000-1000-8000-00805f9b34fb'];
 const BLE_VEL = { segura: { n: 20, ms: 15, txt: 'Segura: 20 bytes cada 15 ms (la que ya funciona en Campestre)' }, media: { n: 100, ms: 20, txt: 'Media: 100 bytes cada 20 ms' }, rapida: { n: 180, ms: 20, txt: 'Rápida: 180 bytes cada 20 ms' } };
 const BLE_PAUSAS = [800, 1200, 2000, 3000, 4000, 6000, 8000, 12000, 20000, 30000];
-const BLE = { A: null, B: null }, BLEDEV = { A: null, B: null }, BLEH = { A: null, B: null }, BLEREC = { A: false, B: false };
+const BLE = {}, BLEDEV = {}, BLEH = {}, BLEREC = {};
 let bleCola = Promise.resolve(), barriendo = false;
 const bleSoporte = () => !!navigator.bluetooth;
 function textoErrorBle(e) {
@@ -851,7 +890,7 @@ function textoErrorBle(e) {
 }
 const pendientesHoy = () => TICKETS.filter(t => t.estado === 'Pendiente' && t.tipo !== 'prueba' && t.hora && t.hora.startsWith(hoyStr()));
 function bleEstadoUI() {
-  for (const s of ['A', 'B']) { const e = $('estB' + s); if (e) e.textContent = BLE[s] ? '🟢 ' + BLE[s].nombre + ' conectada' : (PREF.bleNombre[s] ? '🔴 sin conexión (' + PREF.bleNombre[s] + ')' : 'sin elegir'); }
+  for (const s of impIds()) { const e = $('estB' + s); if (e) e.textContent = BLE[s] ? '🟢 ' + BLE[s].nombre + ' conectada' : (PREF.bleNombre[s] ? '🔴 sin conexión (' + PREF.bleNombre[s] + ')' : 'sin elegir'); }
   const n = pendientesHoy().length, b = $('btnPend'); if (b) { b.textContent = 'Imprimir pendientes (' + n + ')'; b.disabled = !n; }
   pintarCabecera();
 }
@@ -895,14 +934,14 @@ async function bleReconectar(slot, device, intento) {
       try { await bleConectar(slot, device, 1); log('BLE ' + slot + ': reconectada sola'); return; }
       catch (e) { intento++; }
     }
-    log('BLE ' + slot + ': no se pudo reconectar sola; toque "Conectar impresora ' + slot + '"'); bleEstadoUI();
+    log('BLE ' + slot + ': no se pudo reconectar sola; toque "Conectar" en ' + impNombre(slot)); bleEstadoUI();
   } finally { BLEREC[slot] = false; }
 }
 async function bleArranque() {            // al abrir: reconecta las impresoras ya autorizadas, sin lista (si Chrome lo permite)
   if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
   try {
     const devs = await navigator.bluetooth.getDevices(); if (!devs.length) return;
-    for (const s of ['A', 'B']) {
+    for (const s of impIds()) {
       if (BLE[s] || !(PREF.bleId[s] || PREF.bleNombre[s])) continue;
       const libre = d => !Object.values(BLEDEV).includes(d);
       const d = devs.find(x => libre(x) && PREF.bleId[s] && x.id === PREF.bleId[s]) || devs.find(x => libre(x) && x.name === PREF.bleNombre[s]);
@@ -915,7 +954,7 @@ function bleEnviar(slot, bytes) {         // todo pasa por UNA cola para toda la
   const v = BLE_VEL[PREF.bleVel] || BLE_VEL.segura;
   const tarea = async () => {
     const imp = BLE[slot];
-    if (!imp || !imp.server.connected) throw Object.assign(new Error('La impresora ' + slot + ' no está conectada.'), { name: 'SinConexion' });
+    if (!imp || !imp.server.connected) throw Object.assign(new Error(impNombre(slot) + ' no está conectada.'), { name: 'SinConexion' });
     const sinResp = !!imp.charact.properties.writeWithoutResponse;
     for (let i = 0; i < bytes.length; i += v.n) {
       const trozo = bytes.slice(i, i + v.n);
@@ -935,10 +974,10 @@ async function bleImprimirTicket(slot, t) {
 }
 async function imprimirPendientes(todos) {   // todos=false: solo lo que ya falló al mandarse; todos=true: también lo guardado sin imprimir
   if (barriendo) return { ok: false, msg: 'Ya se está imprimiendo.' };
-  const lst = pendientesHoy().filter(t => (todos || t.fallo) && PREF.imprimeAqui[t.destino] !== false && BLE[PREF.slot[t.destino] || 'A']);
+  const lst = pendientesHoy().filter(t => (todos || t.fallo) && aquiImprime(t.destino) && BLE[slotDe(t.destino)]);
   if (!lst.length) return { ok: true, n: 0, msg: 'No hay tickets pendientes para las impresoras conectadas.' };
   barriendo = true; let ok = 0;
-  try { for (const t of lst) { if (await bleImprimirTicket(PREF.slot[t.destino] || 'A', t)) ok++; await sleep(300); } }
+  try { for (const t of lst) { if (await bleImprimirTicket(slotDe(t.destino), t)) ok++; await sleep(300); } }
   finally { barriendo = false; guardarDatos(); bleEstadoUI(); revisarImpresas(); }
   log('BLE: ' + ok + ' de ' + lst.length + ' tickets pendientes impresos');
   refrescar();
@@ -949,15 +988,15 @@ async function imprimirPendientes(todos) {   // todos=false: solo lo que ya fall
    (necesario para abrir ventanas, enlaces y el selector de puerto). */
 async function imprimirTickets(tks, o = {}) {
   const m = o.metodo || PREF.metodo;
-  const hacer = o.todos ? tks : tks.filter(t => t.destino === '__prueba' || PREF.imprimeAqui[t.destino] !== false);
+  const hacer = o.todos ? tks : tks.filter(t => t.destino === '__prueba' || aquiImprime(t.destino));
   const fuera = tks.filter(t => !hacer.includes(t));
-  if (!hacer.length) return { ok: false, msg: 'Ninguna estación de esta comanda imprime en este aparato (Impresión → Estaciones que imprimen aquí).' };
+  if (!hacer.length) return { ok: false, msg: 'Ninguna estación de esta comanda imprime en este aparato (Impresión → Impresoras y estaciones: marca qué estaciones imprime cada impresora).' };
   if (m === 'ninguno') return { ok: true, msg: 'Guardada sin imprimir.', fuera };
   const marcar = () => { for (const t of hacer) if (t.destino !== '__prueba') { t.estado = 'Enviado'; t.enviadoEn = iso(); t.metodo = m; } guardarDatos(); revisarImpresas(); };
   try {
     if (m === 'ble') {
       if (!bleSoporte()) return { ok: false, msg: 'Este navegador no tiene Bluetooth directo. Use Chrome en Android o en la laptop (en iPhone no existe).', fuera };
-      const porSlot = {}; for (const t of hacer) { const s = PREF.slot[t.destino] || 'A'; (porSlot[s] = porSlot[s] || []).push(t); }
+      const porSlot = {}; for (const t of hacer) { const s = o.slot || slotDe(t.destino); (porSlot[s] = porSlot[s] || []).push(t); }
       const slots = Object.keys(porSlot).sort(); let errCon = '';
       for (const s of slots) {
         if (BLE[s]) continue;
@@ -966,7 +1005,7 @@ async function imprimirTickets(tks, o = {}) {
       }
       let salieron = 0; const quedan = [];
       for (const s of slots) for (const t of porSlot[s]) {
-        if (!BLE[s]) { if (t.destino !== '__prueba') { t.fallo = 'La impresora ' + s + ' no está conectada.'; t.estado = 'Pendiente'; } quedan.push(t); continue; }
+        if (!BLE[s]) { if (t.destino !== '__prueba') { t.fallo = impNombre(s) + ' no está conectada.'; t.estado = 'Pendiente'; } quedan.push(t); continue; }
         (await bleImprimirTicket(s, t)) ? salieron++ : quedan.push(t);
       }
       guardarDatos(); bleEstadoUI(); revisarImpresas();
@@ -992,7 +1031,7 @@ async function imprimirTickets(tks, o = {}) {
     }
     if (m === 'serial') {
       if (!('serial' in navigator)) return { ok: false, msg: 'Este navegador no permite puerto serie. Use Chrome o Edge en la laptop.' };
-      const porSlot = {}; for (const t of hacer) { const s = PREF.slot[t.destino] || 'A'; (porSlot[s] = porSlot[s] || []).push(t); }
+      const porSlot = {}; for (const t of hacer) { const s = o.slot || slotDe(t.destino); (porSlot[s] = porSlot[s] || []).push(t); }
       for (const s of Object.keys(porSlot).sort()) {
         if (!PUERTOS[s]) await elegirPuerto(s);
         await enviarPuerto(s, bytesDe(porSlot[s])); log('serie ' + s + ': ' + porSlot[s].length + ' ticket(s) enviados');
@@ -1003,9 +1042,31 @@ async function imprimirTickets(tks, o = {}) {
     return { ok: false, msg: 'Método desconocido: ' + m };
   } catch (e) {
     log('error al imprimir (' + m + '): ' + e.name + ' — ' + e.message);
-    if (m === 'serial') for (const s of ['A', 'B']) { /* el puerto ya se cerró en enviarPuerto; si falló al abrir, queda listo para reintentar */ }
+    if (m === 'serial') for (const s of impIds()) { /* el puerto ya se cerró en enviarPuerto; si falló al abrir, queda listo para reintentar */ }
     return { ok: false, msg: 'No se pudo imprimir. ' + (m === 'serial' ? textoErrorSerial(e) : m === 'ble' ? textoErrorBle(e) : (e.name === 'AbortError' ? 'Cancelado.' : e.message || e.name)) };
   }
+}
+/* Impresoras de esta laptop: tarjetas con nombre; cada una imprime las estaciones que la dueña marque */
+function impresorasHtml() {
+  const ser = 'serial' in navigator, blOk = bleSoporte(), ids = impIds();
+  const sin = CFG.estaciones.filter(e => !aquiImprime(e.id));
+  const tarjeta = p => {
+    const id = esc(p.id);
+    return '<div class="ren" data-impcard="' + id + '">'
+      + '<div class="fila"><input type="text" data-impnombre="' + id + '" value="' + esc(p.nombre) + '" maxlength="24" aria-label="Nombre de la impresora" style="flex:1;min-width:150px"><span class="chico" id="estB' + id + '"></span></div>'
+      + '<div class="fila" style="margin-top:6px"><button class="b prim mini" data-ble="' + id + '"' + (blOk ? '' : ' disabled') + '>🔵 Conectar por Bluetooth</button><button class="b mini" data-impprueba="' + id + '">Imprimir prueba aquí</button><span class="crece"></span>'
+      + '<button class="b mal mini" data-impquitar="' + id + '"' + (ids.length < 2 ? ' disabled title="Debe quedar al menos una impresora"' : '') + '>Quitar</button></div>'
+      + '<div class="chico suave" style="margin:8px 0 2px">Esta impresora imprime lo de:</div><div class="cks">'
+      + CFG.estaciones.map(e => '<label><input type="checkbox" data-impest="' + esc(e.id) + '" data-imp="' + id + '"' + (aquiImprime(e.id) && slotDe(e.id) === p.id ? ' checked' : '') + '> ' + esc(e.nombre) + '</label>').join('') + '</div>'
+      + '<details style="margin-top:6px"><summary class="chico">Puerto COM (solo si no usa Bluetooth)</summary><div class="fila" style="margin-top:6px"><button class="b mini" data-puerto="' + id + '"' + (ser ? '' : ' disabled') + '>Elegir puerto</button><span class="chico" id="estP' + id + '">' + (PUERTOS[p.id] ? '✔ conectada' : 'sin elegir') + '</span></div></details></div>';
+  };
+  return '<div class="panel"><div class="fila"><h3 style="margin:0" class="crece">2. Impresoras y estaciones</h3><button class="b prim" data-impagregar="1"' + (ids.length >= IMP_LETRAS.length ? ' disabled' : '') + '>➕ Agregar impresora</button></div>'
+    + '<p class="chico suave">Ponle nombre a cada impresora (por ejemplo «Mostrador» o «Tortilla») y marca qué estaciones imprime. Una estación sale en <b>una sola</b> impresora: si la marcas en otra, se mueve. Con una sola impresora, deja todas marcadas. Que una estación <b>salga</b> o no lo decide la «Escalera de arranque» del Panel.</p>'
+    + (sin.length ? '<div class="aviso info chico">Sin impresora: <b>' + sin.map(e => esc(e.nombre)).join(', ') + '</b>. Sus tickets no salen en esta laptop hasta que las marques en una impresora.</div>' : '')
+    + ids.map(id => tarjeta(PREF.impresoras.find(p => p.id === id))).join('')
+    + '<div id="msgBle"></div>'
+    + '<div class="fila" style="margin-top:8px"><label class="chico" for="selBaud">Baudios del puerto COM</label><select id="selBaud" style="width:auto">' + [9600, 19200, 38400, 115200].map(b => '<option' + (parseInt(PREF.baudios, 10) === b ? ' selected' : '') + '>' + b + '</option>').join('') + '</select></div>'
+    + '<p class="chico suave" style="margin-bottom:0">Puerto COM en Windows: empareje la impresora (PIN 0000) y al elegir el puerto escoja el COM <b>Saliente</b> de la MP58C6.</p></div>';
 }
 function pintarImpresion() {
   const android = /Android/i.test(navigator.userAgent), ser = 'serial' in navigator;
@@ -1015,20 +1076,12 @@ function pintarImpresion() {
     + '<label class="et" for="selMetodo">Método</label><select id="selMetodo">' + opts + '</select>'
     + '<div class="cks" style="margin-top:8px"><label><input type="checkbox" id="ckAuto"' + (PREF.auto ? ' checked' : '') + '> Imprimir solas las comandas que llegan</label><label><input type="checkbox" id="ckSonido"' + (PREF.sonido ? ' checked' : '') + '> Sonido al llegar una comanda o un pedido en línea</label><label><input type="checkbox" id="ckSinAc"' + (PREF.sinAcentos ? ' checked' : '') + '> Imprimir sin acentos (si salen signos raros)</label></div>'
     + '<p class="chico suave">' + (android ? 'Celular Android: pruebe primero "Bluetooth directo" (el cuadro de abajo). Con RawBT, la impresora ya debe estar elegida dentro de la app. Abra esta página en Chrome (no desde WhatsApp ni Drive). ' : 'Laptop: pruebe primero "Bluetooth directo" (el cuadro de abajo); RawBT no aplica aquí. Otras opciones: la ventana del sistema o el puerto COM. ') + 'Los métodos A, B y C mandan los comandos de la impresora (letra grande, negritas, acentos CP850). El D manda texto plano: RawBT lo imprime con su propia letra. <b>"Enviado" quiere decir que la página lo mandó; no puede saber si salió papel.</b></p></div>';
-  const blOk = bleSoporte();
+  h += impresorasHtml();
   h += '<div class="panel"><h3 style="margin-top:0">Bluetooth directo <span class="etq e-Enviado" style="vertical-align:middle">recomendado para probar primero</span></h3>'
-    + '<p class="chico suave" style="margin-top:0">La página habla sola con la impresora: sin RawBT, sin cables y sin puerto COM. Es el mismo método que ya usa Campestre Mora con sus MP58C6. ' + (blOk ? 'Funciona en Chrome de Android y de la laptop (Windows 10/11).' : '<b>Este navegador no lo tiene: abra la página en Chrome.</b>') + '</p>'
-    + '<div class="fila"><button class="b prim" data-ble="A"' + (blOk ? '' : ' disabled') + '>🔵 Conectar impresora A</button><span class="chico" id="estBA"></span></div>'
-    + '<div class="fila" style="margin-top:6px"><button class="b" data-ble="B"' + (blOk ? '' : ' disabled') + '>🔵 Conectar impresora B</button><span class="chico" id="estBB"></span></div>'
-    + '<div class="fila" style="margin-top:10px"><button class="b" id="btnPend" data-pendientes="1">Imprimir pendientes</button><span class="chico suave">Manda lo que quedó guardado sin salir (hoy).</span></div>'
+    + '<p class="chico suave" style="margin-top:0">La página habla sola con la impresora: sin RawBT, sin cables y sin puerto COM. Es el mismo método que ya usa Campestre Mora con sus MP58C6. ' + (bleSoporte() ? 'Funciona en Chrome de Android y de la laptop (Windows 10/11).' : '<b>Este navegador no lo tiene: abra la página en Chrome.</b>') + '</p>'
+    + '<div class="fila" style="margin-top:4px"><button class="b" id="btnPend" data-pendientes="1">Imprimir pendientes</button><span class="chico suave">Manda lo que quedó guardado sin salir (hoy).</span></div>'
     + '<label class="et" for="selVel">Velocidad de envío</label><select id="selVel">' + Object.keys(BLE_VEL).map(k => '<option value="' + k + '"' + (PREF.bleVel === k ? ' selected' : '') + '>' + esc(BLE_VEL[k].txt) + '</option>').join('') + '</select>'
-    + '<div id="msgBle"></div>'
-    + '<p class="chico suave">Al tocar <b>Conectar</b> Chrome abre una lista: elija la que diga <b>MP58C6</b> (en Campestre sus 4 impresoras aparecen con ese nombre; la de Los Metates puede llamarse distinto, por ejemplo con el final _041A). Si no aparece: enciéndala, desconéctela de RawBT y de otros celulares, y vuelva a intentar. Con dos impresoras iguales, conecte primero la A y luego la B, y confirme con una <b>Prueba de estación</b> cuál es cuál. Si se apaga o se aleja, la página intenta reconectarla sola y manda lo pendiente.</p></div>';
-  h += '<div class="panel"><h3 style="margin-top:0">2. Estaciones que imprimen en este aparato</h3><p class="chico suave" style="margin-top:0">Con una sola impresora, deje todas marcadas: saldrán una tras otra en la misma tira. Con dos impresoras en la laptop, use el puerto COM y asigne cada estación a la impresora A o B.</p><table class="t">'
-    + CFG.estaciones.map(e => '<tr><td><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-imprime="' + esc(e.id) + '"' + (PREF.imprimeAqui[e.id] !== false ? ' checked' : '') + ' style="width:20px;height:20px"> <b>' + esc(e.nombre) + '</b></label></td><td class="chico suave">Impresora</td><td><select data-slot="' + esc(e.id) + '" style="width:auto"><option value="A"' + ((PREF.slot[e.id] || 'A') === 'A' ? ' selected' : '') + '>A</option><option value="B"' + (PREF.slot[e.id] === 'B' ? ' selected' : '') + '>B</option></select></td></tr>').join('') + '</table>'
-    + '<div class="fila" style="margin-top:8px"><button class="b" data-puerto="A"' + (ser ? '' : ' disabled') + '>Elegir puerto de la impresora A</button><span class="chico" id="estPA">' + (PUERTOS.A ? '✔ conectada' : 'sin elegir') + '</span><button class="b" data-puerto="B"' + (ser ? '' : ' disabled') + '>Elegir puerto de la impresora B</button><span class="chico" id="estPB">' + (PUERTOS.B ? '✔ conectada' : 'sin elegir') + '</span></div>'
-    + '<div class="fila" style="margin-top:8px"><label class="chico" for="selBaud">Baudios del puerto</label><select id="selBaud" style="width:auto">' + [9600, 19200, 38400, 115200].map(b => '<option' + (parseInt(PREF.baudios, 10) === b ? ' selected' : '') + '>' + b + '</option>').join('') + '</select></div>'
-    + '<p class="chico suave">Windows: empareje la impresora (PIN 0000) y al elegir el puerto escoja el COM <b>Saliente</b> de la MP58C6.</p></div>';
+    + '<p class="chico suave">Al tocar <b>Conectar</b> Chrome abre una lista: elija la que diga <b>MP58C6</b> (la de Los Metates puede llamarse distinto, por ejemplo con el final _041A). Si no aparece: enciéndala, desconéctela de RawBT y de otros celulares, y vuelva a intentar. <b>Con dos impresoras iguales</b>, conecte una, toque <b>Imprimir prueba aquí</b> en su tarjeta (el papel dice cuál es) y póngale una etiqueta; luego conecte la otra. Si se apaga o se aleja, la página intenta reconectarla sola y manda lo pendiente.</p></div>';
   h += '<div class="panel"><h3 style="margin-top:0">3. Pruebas</h3><div id="msgImp"></div>' + btnPrueba('Prueba corta', 'data-prueba')
     + '<div class="fila" style="margin:10px 0 4px"><button class="b prim" data-flujo="1">▶ Probar flujo (comanda de prueba)</button><span class="chico suave">Arma una comanda con un platillo de cada categoría; sale marcada PEDIDO DE PRUEBA y no cuenta en ventas.</span></div>'
     + '<h3>Prueba de estación (con el método elegido arriba)</h3><div class="fila">' + CFG.estaciones.map(e => '<button class="b mini" data-pest="' + esc(e.id) + '">' + esc(e.nombre) + '</button>').join('') + '</div></div>';
@@ -1184,9 +1237,9 @@ function procesarComandas(rows) {
 async function imprimirAuto(p, tks) {
   if (PREF.metodo !== 'ble') { for (const t of tks) if (t.estado === 'Pendiente') t.fallo = 'El método elegido no imprime solo: imprímala desde Historial.'; guardarDatos(); refrescar(); return; }
   for (const t of tks) {
-    if (t.estado !== 'Pendiente' || PREF.imprimeAqui[t.destino] === false) continue;
-    const s = PREF.slot[t.destino] || 'A';
-    if (!BLE[s] || !BLE[s].server.connected) { t.fallo = 'La impresora ' + s + ' no está conectada.'; continue; }
+    if (t.estado !== 'Pendiente' || !aquiImprime(t.destino)) continue;
+    const s = slotDe(t.destino);
+    if (!BLE[s] || !BLE[s].server.connected) { t.fallo = impNombre(s) + ' no está conectada.'; continue; }
     await bleImprimirTicket(s, t);
   }
   guardarDatos(); revisarImpresas(); bleEstadoUI(); refrescar();
@@ -1204,7 +1257,7 @@ document.addEventListener('click', audioInit);
 /* =====================================================================
    Pantallas
    ===================================================================== */
-const VISTAS = [['panel', '🏠', 'Panel', 'Turno, impresora y pedidos'], ['cuentas', '🧾', 'Cuentas por mesa', 'Imprimir la cuenta y cobrar'], ['historial', '📋', 'Historial', 'Comandas y reimpresiones'], ['impresion', '🖨️', 'Impresión', 'Método, pruebas y diagnóstico'], ['reglas', '⚙️', 'Reglas', 'Estaciones y pie de cuenta']];
+const VISTAS = [['panel', '🏠', 'Panel', 'Turno, impresora y pedidos'], ['cuentas', '🧾', 'Cuentas por mesa', 'Imprimir la cuenta y cobrar'], ['ventas', '📊', 'Ventas', 'Lo vendido: por producto y por mesera'], ['historial', '📋', 'Historial', 'Comandas y reimpresiones'], ['impresion', '🖨️', 'Impresión', 'Método, pruebas y diagnóstico'], ['reglas', '⚙️', 'Reglas', 'Estaciones y pie de cuenta']];
 function pon(id, h) {                            // repinta solo si cambió, sin perder lo que se está escribiendo ni los "detalles" abiertos
   const el = $(id); if (el.dataset.h === h) return;
   const ctl = x => [...x.querySelectorAll('input,select,textarea')];
@@ -1229,15 +1282,15 @@ function ver(id) {
   $('cabTit').textContent = v[2]; $('cabSub').textContent = v[3];
   pintarNav(); pintarVista(); window.scrollTo(0, 0);
 }
-function pintarVista() { ({ panel: pintarPanel, cuentas: pintarCuentas, historial: pintarHistorial, impresion: pintarImpresion, reglas: pintarReglas })[vistaActual](); pintarCabecera(); }
-function refrescar() { pintarCabecera(); if (['panel', 'cuentas', 'historial'].includes(vistaActual)) pintarVista(); else if (vistaActual === 'impresion') { bleEstadoUI(); } }
+function pintarVista() { ({ panel: pintarPanel, cuentas: pintarCuentas, ventas: pintarVentas, historial: pintarHistorial, impresion: pintarImpresion, reglas: pintarReglas })[vistaActual](); pintarCabecera(); }
+function refrescar() { pintarCabecera(); if (['panel', 'cuentas', 'ventas', 'historial'].includes(vistaActual)) pintarVista(); else if (vistaActual === 'impresion') { bleEstadoUI(); } }
 function pintarCabecera() {
   if (!$('tHoy')) return;
   const hoy = PEDIDOS.filter(p => !p.prueba && p.hora.startsWith(hoyStr()) && p.estado !== 'Cancelado').length;
   $('tHoy').textContent = hoy + ' comanda' + (hoy === 1 ? '' : 's') + ' hoy';
   let txt = nombreMetodo(PREF.metodo).split(' (')[0], cl = PREF.metodo === 'ninguno' ? ' av' : '';
   if (PREF.metodo === 'ble') {
-    const con = ['A', 'B'].filter(s => BLE[s]);
+    const con = impIds().filter(s => BLE[s]);
     if (con.length) txt += ': ' + con.map(s => BLE[s].nombre).join(' + '); else { txt += ': sin impresora'; cl = ' mal'; }
     const pn = pendientesHoy().length; if (pn) { txt += ' · ' + pn + ' pendiente' + (pn === 1 ? '' : 's'); cl = con.length ? ' av' : ' mal'; }
   }
@@ -1267,23 +1320,24 @@ function escaleraHtml() {
     + '<span class="etq ' + (e.encendida ? 'e-Enviado' : 'e-Detenido') + '">' + (e.encendida ? 'imprime' : 'apagada') + '</span></label>';
   return '<div class="panel"><div class="fila"><b class="crece" style="font:800 20px var(--titulo);text-transform:uppercase">Escalera de arranque</b><span class="etq ' + (on ? 'e-Enviado' : 'e-Pendiente') + '">' + (on ? on + ' de ' + ests.length + ' prendidas' : 'Escalón 1') + '</span></div>'
     + '<div class="chico" style="margin:6px 0">' + (on ? 'Las estaciones prendidas imprimen las comandas <b>nuevas</b> (las que ya llegaron no se vuelven a imprimir).' : '<b>Escalón 1:</b> la mesera sigue llevando su comanda en papel y además la captura en el celular. Aquí solo llega y tú imprimes la <b>cuenta</b> de la mesa en la pestaña «Cuentas». Ninguna estación imprime comandas todavía.') + '</div>'
-    + '<details' + (on ? '' : ' open') + '><summary>Prender estaciones, una por una</summary><div class="chico suave" style="margin:6px 0">Prende una cuando esa estación ya vaya a trabajar con el ticket. Con una sola impresora conectada, todo lo que prendas sale en ella.</div>' + ests.map(fila).join('') + '</details></div>';
+    + '<details' + (on ? '' : ' open') + '><summary>Prender estaciones, una por una</summary><div class="chico suave" style="margin:6px 0">Prende una cuando esa estación ya vaya a trabajar con el ticket. Si solo hay una impresora, todo lo que prendas sale en ella; con varias, cada estación sale en la impresora que marques en <b>Impresión</b>.</div>' + ests.map(fila).join('') + '</details></div>';
 }
 
 /* ---------- Panel ---------- */
 function pintarPanel() {
   const ab = TURNO.abierto, con = MESERAS.filter(m => m.activa && m.conectada).length, blOk = bleSoporte();
-  const imp = ['A', 'B'].filter(s => BLE[s]), pend = pendientesHoy();
+  const ids = impIds(), imp = ids.filter(s => BLE[s]), pend = pendientesHoy();
   let h = '';
   if (!ONLINE) h += '<div class="aviso mal"><b>Sin conexión con el servidor.</b> Las comandas nuevas no llegan hasta que regrese el internet. Lo que ya está aquí sigue imprimiéndose.</div>';
   if (ERR_SERV) h += '<div class="aviso mal"><b>Problema con el servidor:</b> ' + esc(ERR_SERV) + '</div>';
   h += '<div class="panel oscuro"><div class="turno-card"><div class="crece"><div class="chico" style="color:#c6cdd8">Turno</div><div class="gr" style="color:' + (ab ? '#7ddc8a' : 'var(--acento)') + '">' + (ab ? 'Abierto' : 'Cerrado') + '</div><div class="chico" style="color:#c6cdd8">' + (ab && TURNO.desde ? 'Desde las ' + hhmm(TURNO.desde) + ' · ' : '') + con + ' mesera' + (con === 1 ? '' : 's') + ' conectada' + (con === 1 ? '' : 's') + '</div></div>'
     + (ab ? '<button class="b mal gigante" data-turno="cerrar">Cerrar turno</button>' : '<button class="b prim gigante" data-iniciar="1">Iniciar día</button>') + '</div>'
     + (!ab ? '<div class="chico" style="margin-top:8px;color:#c6cdd8">«Iniciar día» abre el turno para que las meseras puedan mandar comandas' + (PREF.metodo === 'ble' && !imp.length && blOk ? ' y te pide elegir la impresora.' : '.') + '</div>' : '') + '</div>';
-  h += '<div class="panel"><div class="fila"><b class="crece" style="font:800 20px var(--titulo);text-transform:uppercase">Impresora</b><span class="etq ' + (imp.length ? 'e-Enviado' : 'e-Detenido') + '">' + (imp.length ? esc(imp.map(s => BLE[s].nombre).join(' + ')) + ' conectada' : 'sin conectar') + '</span></div>'
+  h += '<div class="panel"><div class="fila"><b class="crece" style="font:800 20px var(--titulo);text-transform:uppercase">' + (ids.length > 1 ? 'Impresoras' : 'Impresora') + '</b><span class="etq ' + (imp.length ? 'e-Enviado' : 'e-Detenido') + '">' + (ids.length > 1 ? (imp.length ? imp.length + ' de ' + ids.length + ' conectadas' : 'sin conectar') : (imp.length ? esc(imp.map(s => BLE[s].nombre).join(' + ')) + ' conectada' : 'sin conectar')) + '</span></div>'
+    + (ids.length > 1 ? ids.map(s => '<div class="chico" style="margin-top:4px"><b>' + esc(impNombre(s)) + '</b>: ' + (BLE[s] ? '🟢 ' + esc(BLE[s].nombre) : '🔴 sin conectar') + ' · <span class="suave">' + (estsDe(s).length ? esc(estsDe(s).join(', ')) : 'sin estaciones') + '</span></div>').join('') : '')
     + (PREF.metodo !== 'ble' ? '<div class="aviso info">El método de impresión es «' + esc(nombreMetodo(PREF.metodo).split(' (')[0]) + '»: las comandas nuevas no salen solas. Cámbielo a Bluetooth directo en <b>Impresión</b>.</div>' : '')
     + (PREF.metodo === 'ble' && !imp.length ? '<div class="aviso info">Mientras la impresora esté desconectada, las comandas quedan guardadas y salen solas al conectarla.</div>' : '')
-    + '<div class="fila" style="margin-top:6px">' + (PREF.metodo === 'ble' && !imp.length ? '<button class="b prim" data-ble="A"' + (blOk ? '' : ' disabled') + '>🔵 Conectar impresora</button>' : '') + (pend.length ? '<button class="b" data-pendientes="1">Imprimir pendientes (' + pend.length + ')</button>' : '') + '</div></div>';
+    + '<div class="fila" style="margin-top:6px">' + (PREF.metodo === 'ble' ? ids.filter(s => !BLE[s]).map(s => '<button class="b prim" data-ble="' + esc(s) + '"' + (blOk ? '' : ' disabled') + '>🔵 Conectar ' + (ids.length === 1 ? 'impresora' : esc(impNombre(s))) + '</button>').join('') : '') + (pend.length ? '<button class="b" data-pendientes="1">Imprimir pendientes (' + pend.length + ')</button>' : '') + '<button class="b mini" data-ver="impresion">Agregar o quitar impresoras…</button></div></div>';
   h += escaleraHtml();
   if (LINEAS.length) {
     h += '<div class="tit-sec"><h2>Pedidos en línea por confirmar</h2><span class="chico">' + LINEAS.length + '</span></div>' + LINEAS.map(l => {
@@ -1352,7 +1406,7 @@ function pintarCuentas() {
   let h = '<div class="panel oscuro"><h3 style="margin-top:0;color:#fff">Cobros del turno</h3><div class="kpis"><div class="kpi"><div class="t">Efectivo</div><div class="v">' + pesos(r.Efectivo) + '</div></div><div class="kpi"><div class="t">Tarjeta</div><div class="v">' + pesos(r.Tarjeta) + '</div></div><div class="kpi"><div class="t">Transferencia</div><div class="v">' + pesos(r.Transferencia) + '</div></div><div class="kpi"><div class="t">Total cobrado</div><div class="v" style="color:var(--acento)">' + pesos(r.total) + '</div></div></div><div class="chico" style="margin-top:8px;color:#c6cdd8">Por cobrar en comandas abiertas de hoy: ' + pesos(r.porCobrar) + ' · Las comandas de prueba no cuentan.</div></div>';
   if (!cs.length) h += '<div class="panel"><p class="suave" style="margin:0">Ninguna mesa tiene cuenta abierta.</p></div>';
   h += '<div class="grid2">' + cs.map(c => {
-    const t = TICKETS.slice().reverse().find(x => x.tipo === 'cuenta' && x.mesa === c.mesa);
+    const ec = estadoCuenta(c), libre = ec.nivel === 'ok' || SIN_CUENTA.has(c.mesa), dis = libre ? '' : ' disabled';
     const detalle = c.hayPersonas
       ? c.personas.map(pr => '<div class="fila" style="margin-top:8px"><b class="crece" style="font:800 16px var(--titulo);text-transform:uppercase">' + nomPers(pr.persona) + '</b><b>' + monto2(pr.subtotal) + '</b></div>' + pr.renglones.map(lineaCuentaHtml).join('')).join('')
       : c.renglones.map(lineaCuentaHtml).join('');
@@ -1360,14 +1414,78 @@ function pintarCuentas() {
       ? '<div class="fila"><button class="b prim crece" data-cuenta="' + esc(c.mesa) + '" data-modo="persona">🧾 Cuenta por persona</button><button class="b crece" data-cuenta="' + esc(c.mesa) + '" data-modo="junta">🧾 Cuenta junta</button></div>'
       : '<button class="b prim" style="width:100%" data-cuenta="' + esc(c.mesa) + '" data-modo="junta">🧾 Imprimir cuenta</button>';
     return '<div class="mesa-card"' + (c.pedida ? ' style="border-color:var(--acento2);box-shadow:0 0 0 3px #f2b70555"' : '') + '><div class="cab"><b>Mesa ' + esc(c.mesa) + '</b><span>' + monto2(c.total) + '</span></div><div class="cuerpo">'
-      + (c.pedida ? '<div class="aviso info" style="margin-top:0">🔔 La mesera pidió la cuenta a las ' + esc(horaDe(c.pedida)) + '</div>' : '')
+      + (c.pedida ? '<div class="aviso info" style="margin-top:0">🔔 La mesera pidió la cuenta a las ' + esc(horaDe(c.pedida)) + (ec.nivel === 'ok' ? '' : '. Imprímela y entrégasela.') + '</div>' : '')
       + '<div class="chico suave">' + c.comandas + ' comanda' + (c.comandas === 1 ? '' : 's') + ' · desde ' + esc(horaDe(c.desde)) + ' · ' + esc(c.meseras.join(', ')) + (c.prueba ? ' · <b>incluye pruebas</b>' : '') + '</div>'
       + detalle
-      + '<div class="chico suave" style="margin:6px 0">' + (t ? 'Cuenta enviada a las ' + esc(horaDe(t.hora)) : 'Cuenta aún no impresa') + '</div>'
+      + '<div class="chico" style="margin:6px 0;font-weight:700">' + ({ no: '① Cuenta aún no impresa', cambio: '⚠ Se agregó algo después de imprimir la cuenta (la impresa era de ' + (ec.t ? monto2(ec.t.total) : '') + '). Imprímela otra vez.', espera: '① La cuenta espera a la impresora: sale en cuanto esté conectada.', ok: '✔ Cuenta impresa a las ' + esc(horaDe(ec.t ? ec.t.hora : '')) + '. Entrégala; cuando la mesera traiga el pago, regístralo abajo.' })[ec.nivel] + '</div>'
       + botones
-      + '<div class="fila" style="margin-top:8px"><select data-metodo-pago="' + esc(c.mesa) + '" style="width:auto"><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option></select><input type="number" inputmode="decimal" min="0" step="any" placeholder="Recibido" data-recibido="' + esc(c.mesa) + '" style="width:120px"><button class="b" data-cobrar="' + esc(c.mesa) + '">💵 Cobrar mesa</button></div></div></div>';
+      + '<div class="cobro"><div class="chico" style="font-weight:700;margin-bottom:4px">② Registrar el cobro' + (libre ? '' : ' <span class="suave" style="font-weight:400">· se activa cuando se imprime la cuenta</span>') + '</div>'
+      + '<div class="fila' + (libre ? '' : ' bloq') + '"><select data-metodo-pago="' + esc(c.mesa) + '" style="width:auto"' + dis + '><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option></select><input type="number" inputmode="decimal" min="0" step="any" placeholder="Recibido" data-recibido="' + esc(c.mesa) + '" style="width:120px"' + dis + '><button class="b" data-cobrar="' + esc(c.mesa) + '"' + dis + '>💵 Cobrar mesa</button></div>'
+      + '<div class="chico" data-cambio-de="' + esc(c.mesa) + '" style="margin-top:4px;min-height:18px;font-weight:700"></div>'
+      + (libre ? '' : '<button class="b mini" style="margin-top:6px" data-sincuenta="' + esc(c.mesa) + '">Cobrar sin imprimir la cuenta</button>') + '</div></div></div>';
   }).join('') + '</div>';
-  pon('v-cuentas', h);
+  pon('v-cuentas', h); cambiosTodos();
+}
+function cambioTexto(mesa) {   // «Cambio: $X» mientras la dueña escribe lo recibido
+  const sel = document.querySelector('[data-metodo-pago="' + mesa + '"]'), inp = document.querySelector('[data-recibido="' + mesa + '"]'), out = document.querySelector('[data-cambio-de="' + mesa + '"]');
+  if (!sel || !inp || !out) return;
+  const total = cuentaMesa(mesa).total, rec = parseFloat(inp.value), hay = sel.value === 'Efectivo' && inp.value !== '' && rec >= 0;
+  out.textContent = !hay ? '' : rec >= total ? 'Cambio: ' + monto2(rec - total) : 'Faltan ' + monto2(total - rec);
+  out.style.color = hay && rec < total ? 'var(--mal)' : 'var(--ok)';
+}
+function cambiosTodos() { document.querySelectorAll('[data-recibido]').forEach(x => cambioTexto(x.dataset.recibido)); }
+
+/* ---------- Ventas: lo vendido en el día (se calcula con las comandas que guarda esta laptop; sin canceladas ni pruebas) ---------- */
+let ventasPeriodo = 'hoy';
+function ventasDe(per) {
+  const dia = per === 'ayer' ? iso(new Date(Date.now() - 864e5)).slice(0, 10) : hoyStr();
+  const todas = PEDIDOS.filter(p => !p.prueba && (per === 'todo' || String(p.hora).slice(0, 10) === dia)), peds = todas.filter(p => p.estado !== 'Cancelado');
+  const v = { per, dia, canceladas: todas.length - peds.length, comandas: peds.length, total: 0, piezas: 0, porCobrar: 0, cobrado: { Efectivo: 0, Tarjeta: 0, Transferencia: 0, total: 0 } };
+  const prod = new Map(), cat = new Map(), mes = new Map(), hor = new Map();
+  for (const p of peds) {
+    v.total += p.total;
+    if (p.cobro) { v.cobrado[p.cobro.metodo] = (v.cobrado[p.cobro.metodo] || 0) + p.cobro.monto; v.cobrado.total += p.cobro.monto; } else v.porCobrar += p.total;
+    const nm = p.mesera || '—'; if (!mes.has(nm)) mes.set(nm, { nombre: nm, total: 0, comandas: 0, piezas: 0 });
+    const m = mes.get(nm); m.total += p.total; m.comandas++;
+    const hh = horaDe(p.hora).slice(0, 2); if (hh) hor.set(hh, (hor.get(hh) || 0) + p.total);
+    for (const it of p.items) {
+      const imp = it.precio * it.qty, pr = producto(it.pid), cn = pr ? pr.cat : 'Otros', k = it.pid || it.nombre;
+      if (!prod.has(k)) prod.set(k, { nombre: it.nombre, cat: cn, qty: 0, importe: 0 });
+      const x = prod.get(k); x.qty += it.qty; x.importe += imp;
+      if (!cat.has(cn)) cat.set(cn, { nombre: cn, qty: 0, importe: 0 });
+      const c = cat.get(cn); c.qty += it.qty; c.importe += imp; m.piezas += it.qty; v.piezas += it.qty;
+    }
+  }
+  const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, 'es');
+  v.productos = [...prod.values()].sort((a, b) => b.qty - a.qty || b.importe - a.importe || porNombre(a, b));
+  v.categorias = [...cat.values()].sort((a, b) => b.importe - a.importe || b.qty - a.qty || porNombre(a, b));
+  v.meseras = [...mes.values()].sort((a, b) => b.total - a.total || b.comandas - a.comandas || porNombre(a, b));
+  v.horas = [...hor.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([h, t]) => ({ h, total: r2(t) }));
+  for (const l of [v.productos, v.categorias]) l.forEach(x => { x.importe = r2(x.importe); });
+  v.meseras.forEach(x => { x.total = r2(x.total); });
+  v.total = r2(v.total); v.porCobrar = r2(v.porCobrar); for (const k of Object.keys(v.cobrado)) v.cobrado[k] = r2(v.cobrado[k]);
+  v.promedio = v.comandas ? r2(v.total / v.comandas) : 0;
+  return v;
+}
+function pintarVentas() {
+  const v = ventasDe(ventasPeriodo), kpi = (t, x, ac) => '<div class="kpi"><div class="t">' + t + '</div><div class="v"' + (ac ? ' style="color:var(--acento)"' : '') + '>' + x + '</div></div>';
+  const barra = (x, max) => '<div class="vbar" style="width:' + (max > 0 ? Math.max(2, Math.round(x / max * 100)) : 0) + '%"></div>';
+  let h = '<div class="chips" style="margin-bottom:10px">' + [['hoy', 'Hoy'], ['ayer', 'Ayer'], ['todo', 'Todo lo guardado']].map(([k, n]) => '<button data-vper="' + k + '" class="' + (k === ventasPeriodo ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
+  h += '<div class="panel oscuro"><h3 style="margin-top:0;color:#fff">' + (v.per === 'todo' ? 'Todo lo guardado en esta laptop' : v.per === 'ayer' ? 'Ayer · ' + esc(v.dia) : 'Hoy · ' + esc(v.dia)) + '</h3><div class="kpis">' + kpi('Vendido', pesos(v.total), true) + kpi('Comandas', v.comandas) + kpi('Promedio por comanda', pesos(v.promedio)) + kpi('Piezas', v.piezas) + '</div>'
+    + '<div class="kpis" style="margin-top:8px">' + kpi('Cobrado en efectivo', pesos(v.cobrado.Efectivo)) + kpi('Cobrado con tarjeta', pesos(v.cobrado.Tarjeta)) + kpi('Cobrado por transferencia', pesos(v.cobrado.Transferencia)) + kpi('Por cobrar', pesos(v.porCobrar)) + '</div>'
+    + '<div class="chico" style="margin-top:8px;color:#c6cdd8">' + (v.canceladas ? v.canceladas + ' comanda' + (v.canceladas === 1 ? '' : 's') + ' cancelada' + (v.canceladas === 1 ? '' : 's') + ' (no cuentan). ' : '') + 'Las comandas de prueba no cuentan.</div></div>';
+  if (!v.comandas) { pon('v-ventas', h + '<div class="panel"><p class="suave" style="margin:0">Todavía no hay ventas en este periodo.</p></div>'); return; }
+  const fila = (n, sub, c, m, b) => '<div class="vfila"><span class="n">' + n + (sub ? '<div class="chico suave">' + sub + '</div>' : '') + b + '</span><b class="c">' + c + '</b><span class="m">' + m + '</span></div>';
+  const medalla = i => ['🥇', '🥈', '🥉'][i] || (i + 1) + '.';
+  const mx = v.meseras.length ? v.meseras[0].total : 0;
+  h += '<div class="panel"><h3 style="margin-top:0">🏆 Ranking de meseras</h3>' + v.meseras.map((m, i) => '<div class="vfila" style="grid-template-columns:minmax(0,1fr) 90px" data-vmesera="' + esc(m.nombre) + '"><span class="n"><span class="vpod">' + medalla(i) + '</span> <b>' + esc(m.nombre) + '</b><div class="chico suave">' + m.comandas + ' comanda' + (m.comandas === 1 ? '' : 's') + ' · ' + m.piezas + ' pieza' + (m.piezas === 1 ? '' : 's') + '</div>' + barra(m.total, mx) + '</span><span class="m"><b>' + pesos(m.total) + '</b></span></div>').join('') + '</div>';
+  const mc = v.categorias[0].importe;
+  h += '<div class="grid2"><div class="panel"><h3 style="margin-top:0">Por categoría</h3>' + v.categorias.map(c => '<div data-vcat="' + esc(c.nombre) + '">' + fila(esc(c.nombre), '', c.qty, pesos(c.importe), barra(c.importe, mc)) + '</div>').join('') + '</div>'
+    + '<div class="panel"><h3 style="margin-top:0">Por producto <span class="chico suave" style="font-weight:400">(piezas · importe)</span></h3>' + v.productos.map(p => '<div data-vprod="' + esc(p.nombre) + '">' + fila(esc(p.nombre), esc(p.cat), p.qty, pesos(p.importe), barra(p.qty, v.productos[0].qty)) + '</div>').join('') + '</div></div>';
+  const mh = Math.max(...v.horas.map(x => x.total));
+  h += '<div class="panel"><h3 style="margin-top:0">Ventas por hora</h3><div class="vhoras">' + v.horas.map(x => '<div title="' + esc(x.h) + ':00 · ' + pesos(x.total) + '"><span class="chico">' + pesos(x.total) + '</span><i style="height:' + Math.max(4, Math.round(x.total / mh * 80)) + 'px"></i><span class="chico suave">' + esc(x.h) + '</span></div>').join('') + '</div></div>';
+  h += '<div class="chico suave" style="margin:4px 2px">Se calcula con las comandas que mandaron las meseras y que guarda esta laptop (hasta 400); el día corta a las 12 de la noche. Si cambias de computadora, el historial de aquí no viaja.</div>';
+  pon('v-ventas', h);
 }
 
 /* ---------- Historial ---------- */
@@ -1391,6 +1509,23 @@ function pintarHistorial() {
   pon('v-historial', h + '<div id="msgHist"></div>');
 }
 
+
+/* ---------- Impresoras: conectar y quitar ---------- */
+const msgBle = res => { const e = $('msgBle'); if (e) e.innerHTML = res ? '<div class="aviso ' + (res.ok ? 'ok' : 'mal') + '">' + esc(res.msg) + '</div>' : ''; else if (res) aviso(res.msg, res.ok ? 'ok' : 'mal'); };
+async function conectarImp(id) {
+  try { await elegirBle(id); msgBle({ ok: true, msg: impNombre(id) + ' conectada: ' + BLE[id].nombre + '. Toca «Imprimir prueba aquí» para ver salir el papel.' }); }
+  catch (e) { log('BLE ' + id + ': ' + e.name + ' ' + e.message); msgBle({ ok: false, msg: textoErrorBle(e) }); }
+  refrescar();
+}
+function quitarImp(id) {
+  const dev = BLEDEV[id];
+  try { if (dev && BLEH[id]) dev.removeEventListener('gattserverdisconnected', BLEH[id]); if (dev && dev.gatt && dev.gatt.connected) dev.gatt.disconnect(); } catch (e) { }
+  for (const o of [BLE, BLEDEV, BLEH, BLEREC, PUERTOS]) delete o[id];
+  for (const e of CFG.estaciones) if (slotDe(e.id) === id && PREF.imprimeAqui[e.id] !== false) PREF.imprimeAqui[e.id] = false;   // quedan sin impresora, a la vista
+  for (const k of Object.keys(PREF.slot)) if (PREF.slot[k] === id) delete PREF.slot[k];
+  delete PREF.bleNombre[id]; delete PREF.bleId[id];
+  PREF.impresoras = PREF.impresoras.filter(x => x.id !== id); guardarPref(); log('impresora ' + id + ' quitada');
+}
 
 /* ---------- Reglas ---------- */
 function pintarReglas() {
@@ -1421,8 +1556,8 @@ document.addEventListener('click', async ev => {
   if (!b) { const cab = ev.target.closest('[data-ped]'); if (cab) { const f = cab.dataset.ped; abiertos.has(f) ? abiertos.delete(f) : abiertos.add(f); pintarHistorial(); } return; }
   /* Panel: turno y pedidos en línea */
   if (d.iniciar) {
-    const quiereBle = PREF.metodo === 'ble' && bleSoporte() && !BLE.A && !BLE.B;
-    const pBle = quiereBle ? elegirBle('A').then(() => '', e => textoErrorBle(e)) : Promise.resolve('');     // el selector de impresora se abre dentro de este mismo toque
+    const quiereBle = PREF.metodo === 'ble' && bleSoporte() && !impIds().some(s => BLE[s]);
+    const pBle = quiereBle ? elegirBle(impIds()[0]).then(() => '', e => textoErrorBle(e)) : Promise.resolve('');     // el selector de impresora se abre dentro de este mismo toque
     b.disabled = true;
     try {
       const r = await rpc('mt_duena_turno', { t: SES.token, abrir: true });
@@ -1478,13 +1613,15 @@ document.addEventListener('click', async ev => {
     const c = crearCuenta(d.cuenta, d.modo === 'persona');
     if (!c.ok) { aviso(c.error, 'mal'); return; }
     const res = PREF.metodo === 'ninguno' ? { ok: true, msg: 'Cuenta guardada (método: solo guardar).' } : await imprimirTickets([c.ticket], { todos: true });
-    aviso('Mesa ' + d.cuenta + ': ' + res.msg, res.ok ? 'ok' : 'mal'); pintarCabecera(); return;
+    aviso('Mesa ' + d.cuenta + ': ' + res.msg, res.ok ? 'ok' : 'mal'); refrescar(); return;
   }
+  if (d.sincuenta) { SIN_CUENTA.add(d.sincuenta); pintarCuentas(); return; }
+  if (d.vper) { ventasPeriodo = d.vper; pintarVentas(); return; }
   if (d.cobrar) {
     const mesa = d.cobrar, met = document.querySelector('[data-metodo-pago="' + mesa + '"]').value, rec = document.querySelector('[data-recibido="' + mesa + '"]').value;
     const r = cobrarMesa(mesa, met, rec);
     if (!r.ok) { aviso(r.error, 'mal'); return; }
-    aviso('Mesa ' + mesa + ' cobrada: ' + monto2(r.total) + ' con ' + met.toLowerCase() + (r.cambio != null ? '. Cambio: ' + monto2(r.cambio) : '') + '.', 'ok'); refrescar(); return;
+    aviso('Mesa ' + mesa + ' cobrada: ' + monto2(r.total) + ' con ' + met.toLowerCase() + (r.recibido != null ? '. Recibido: ' + monto2(r.recibido) : '') + (r.cambio != null ? '. Cambio: ' + monto2(r.cambio) : '') + '.', 'ok'); refrescar(); return;
   }
   /* Historial */
   if (d.vt) { const k = 't:' + d.vt; abiertos.has(k) ? abiertos.delete(k) : abiertos.add(k); pintarHistorial(); return; }
@@ -1505,11 +1642,25 @@ document.addEventListener('click', async ev => {
   if (d.prueba) { const res = await imprimirTickets([ticketPruebaCorta()], { metodo: d.prueba, todos: true }); msgImp(res); return; }
   if (d.flujo) { const r = pedidoDePrueba(); if (!r.ok) { msgImp({ ok: false, msg: r.error }); return; } const res = await imprimirTickets(r.tickets, { todos: true }); msgImp({ ok: res.ok, msg: 'Comanda de prueba ' + r.ped.folio + ' creada. ' + res.msg }); pintarCabecera(); return; }
   if (d.pest) { const tk = probarEstacion(d.pest); const res = await imprimirTickets([tk], { todos: true }); msgImp(res); return; }
-  if (d.ble) {
-    const mb = $('msgBle');
-    try { await elegirBle(d.ble); const t = 'Impresora ' + d.ble + ' conectada: ' + BLE[d.ble].nombre + '.'; if (mb) mb.innerHTML = '<div class="aviso ok">' + esc(t) + ' Haga una "Prueba corta → Bluetooth" para ver salir el papel.</div>'; else aviso(t, 'ok'); }
-    catch (e) { log('BLE ' + d.ble + ': ' + e.name + ' ' + e.message); if (mb) mb.innerHTML = '<div class="aviso mal">' + esc(textoErrorBle(e)) + '</div>'; else aviso(textoErrorBle(e), 'mal'); }
-    refrescar(); return;
+  if (d.ble) { await conectarImp(d.ble); return; }
+  if (d.impagregar) {
+    const id = [...IMP_LETRAS].find(l => !impIds().includes(l));
+    if (!id) { msgBle({ ok: false, msg: 'Ya hay ' + IMP_LETRAS.length + ' impresoras: es el máximo (una por estación).' }); return; }
+    PREF.impresoras.push({ id, nombre: 'Impresora ' + id }); guardarPref(); pintarImpresion();
+    if (PREF.metodo === 'ble' && bleSoporte()) await conectarImp(id);          // la lista de Bluetooth se abre en este mismo toque
+    else msgBle({ ok: true, msg: impNombre(id) + ' agregada. Marca qué estaciones imprime.' });
+    return;
+  }
+  if (d.impquitar) {
+    const id = d.impquitar, ests = estsDe(id); if (impIds().length < 2) return;
+    if (!confirm('¿Quitar ' + impNombre(id) + '?' + (ests.length ? '\n\nSus estaciones (' + ests.join(', ') + ') se quedan sin impresora hasta que las marques en otra.' : ''))) return;
+    quitarImp(id); pintarImpresion(); pintarCabecera(); msgBle({ ok: true, msg: 'Impresora quitada.' }); return;
+  }
+  if (d.impprueba) {
+    const id = d.impprueba, ests = estsDe(id);
+    const c = [R('PRUEBA DE IMPRESORA', 'cb'), R(impNombre(id), 'b'), R(linea()), R('Imprime lo de:', 'b')].concat(ests.length ? ests.map(n => R('- ' + n)) : [R('(ninguna estación todavía)')]).concat([R(linea()), R('12345678901234567890123456789012'), R('Acentos: á é í ó ú ñ Ñ ¿? ¡!')]);
+    const res = await imprimirTickets([{ id: 'prueba', destino: '__prueba', tipo: 'prueba', fijos: c, estado: 'Pendiente' }], { todos: true, slot: id });
+    msgBle(res); refrescar(); return;
   }
   if (d.pendientes) {
     const mb = $('msgBle'); if (PREF.metodo !== 'ble') { const t = 'Elija "Bluetooth directo" como método (en Impresión) para imprimir los pendientes.'; if (mb) mb.innerHTML = '<div class="aviso info">' + esc(t) + '</div>'; else aviso(t, 'info'); return; }
@@ -1522,9 +1673,10 @@ document.addEventListener('click', async ev => {
   /* Reglas */
   if (d.restablecer) { if (!confirm('¿Volver a las estaciones de Los Metates? Se pierden los cambios hechos en Reglas.')) return; localStorage.removeItem(LSK.cfg); CFG = armarCfg(null); pintarReglas(); return; }
 });
-document.addEventListener('input', ev => { if (ev.target && ev.target.id === 'txDeposito') DEP_BORRADOR = ev.target.value; });
+document.addEventListener('input', ev => { if (ev.target && ev.target.id === 'txDeposito') DEP_BORRADOR = ev.target.value; if (ev.target && ev.target.dataset && ev.target.dataset.recibido !== undefined) cambioTexto(ev.target.dataset.recibido); });
 document.addEventListener('change', async ev => {
   const t = ev.target, d = t.dataset;
+  if (d.metodoPago !== undefined) { cambioTexto(d.metodoPago); return; }
   if (d.meq) { try { const r = await rpc('mt_duena_mesera', { t: SES.token, id: d.meq, equipo: +t.value }); if (r.ok) { const m = MESERAS.find(x => x.id === d.meq); if (m) m.equipo = +t.value; aviso('Equipo cambiado: sus próximas comandas salen en ese burrero.', 'ok'); } else aviso(r.msg, 'mal'); } catch (e) { aviso(textoRed(e), 'mal'); } return; }
   if (t.id === 'selMetodo') { PREF.metodo = t.value; guardarPref(); pintarCabecera(); return; }
   if (t.id === 'ckAuto') { PREF.auto = t.checked; guardarPref(); return; }
@@ -1532,8 +1684,11 @@ document.addEventListener('change', async ev => {
   if (t.id === 'ckSinAc') { PREF.sinAcentos = t.checked; guardarPref(); return; }
   if (t.id === 'selVel') { PREF.bleVel = t.value; guardarPref(); return; }
   if (t.id === 'selBaud') { PREF.baudios = parseInt(t.value, 10); guardarPref(); return; }
-  if (d.imprime) { PREF.imprimeAqui[d.imprime] = t.checked; guardarPref(); return; }
-  if (d.slot) { PREF.slot[d.slot] = t.value; guardarPref(); return; }
+  if (d.impest) {            // una estación sale en UNA impresora: al marcarla aquí se mueve de la otra
+    if (t.checked) { PREF.imprimeAqui[d.impest] = true; PREF.slot[d.impest] = d.imp; } else PREF.imprimeAqui[d.impest] = false;
+    guardarPref(); pintarImpresion(); pintarCabecera(); return;
+  }
+  if (d.impnombre) { const i = PREF.impresoras.find(x => x.id === d.impnombre); if (i) { i.nombre = t.value.trim().slice(0, 24) || 'Impresora ' + i.id; t.value = i.nombre; guardarPref(); bleEstadoUI(); pintarCabecera(); } return; }
   const est = id => estacion(id);
   if (d.rencendida) { est(d.rencendida).encendida = t.checked; guardarCfg(); cocinaAlServidor(); refrescar(); return; }
   if (d.rcat) { const e = est(d.rcat); e.recibeCategorias = t.checked ? [...new Set(e.recibeCategorias.concat([t.value]))] : e.recibeCategorias.filter(x => x !== t.value); guardarCfg(); pintarReglas(); return; }
@@ -1544,11 +1699,11 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target
 
 /* ---------- Arranque ---------- */
 if (!lsOk) $('avisoStorage').classList.remove('oculto');
-if ('serial' in navigator) navigator.serial.getPorts().then(ps => { if (ps.length === 1) { PUERTOS.A = ps[0]; log('puerto autorizado reutilizado como impresora A'); } }).catch(() => { });
-if ('serial' in navigator && navigator.serial.addEventListener) navigator.serial.addEventListener('disconnect', e => { for (const s of ['A', 'B']) if (PUERTOS[s] === e.target) { PUERTOS[s] = null; log('la impresora ' + s + ' se desconectó'); } });
+if ('serial' in navigator) navigator.serial.getPorts().then(ps => { if (ps.length === 1 && impIds().length) { PUERTOS[impIds()[0]] = ps[0]; log('puerto autorizado reutilizado como ' + impNombre(impIds()[0])); } }).catch(() => { });
+if ('serial' in navigator && navigator.serial.addEventListener) navigator.serial.addEventListener('disconnect', e => { for (const s of impIds()) if (PUERTOS[s] === e.target) { PUERTOS[s] = null; log(impNombre(s) + ' se desconectó'); } });
 for (const tk of TICKETS) if (tk.estado === 'Imprimiendo') { tk.estado = 'Pendiente'; tk.fallo = 'Se interrumpió al mandarse (la página se cerró o se recargó).'; }
 bleArranque().then(() => bleEstadoUI());
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { pedirWakeLock(); if (SES) { pronto(); if (PREF.metodo === 'ble') { for (const s of ['A', 'B']) if (!BLE[s] && BLEDEV[s]) bleReconectar(s, BLEDEV[s], 1); imprimirPendientes(false); } } } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { pedirWakeLock(); if (SES) { pronto(); if (PREF.metodo === 'ble') { for (const s of impIds()) if (!BLE[s] && BLEDEV[s]) bleReconectar(s, BLEDEV[s], 1); imprimirPendientes(false); } } } });
 window.addEventListener('online', () => { if (SES) pronto(); });
 $('fechaEntrega').textContent = '15 de diciembre de 2026';
 log(VERSION + ' iniciada; método ' + PREF.metodo);
