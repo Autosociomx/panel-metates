@@ -519,6 +519,7 @@ function codificar(s, sinAc) {
     const c = ch.codePointAt(0);
     if (c < 32 || c === 127) { out.push(0x20); continue; }   // nunca bytes de control: lo que escribe un cliente no puede mandar comandos a la impresora
     if (c < 128) { out.push(c); continue; }
+    if (sinAc) { out.push(({ '·': 0x2D, '•': 0x2A, '–': 0x2D, '—': 0x2D, '×': 0x78, '’': 0x27, '‘': 0x27, '“': 0x22, '”': 0x22, '…': 0x2E })[ch] || 0x3F); continue; }   // «sin acentos»: nada arriba de 127, ni el punto medio
     if (CP850[ch] !== undefined) { out.push(CP850[ch]); continue; }
     const base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     out.push(base && base.charCodeAt(0) < 128 ? base.charCodeAt(0) : 0x3F);
@@ -1725,7 +1726,8 @@ const PEST = (() => {
     if (!lsOk) return;
     const l = leerL();
     if (o.activa) { if (l && l.n !== N && vigente(l)) { o.quedar = true; location.reload(); return; } ponerL(); }
-    else if (!l || !vigente(l)) location.reload();      // la otra se cerró: esta pasa a trabajar
+    else if (!l || !vigente(l)) { if (!o.libreDesde) o.libreDesde = Date.now(); else if (Date.now() - o.libreDesde >= 3500) location.reload(); }   // la otra se cerró: esta pasa a trabajar (con 3.5 s de espera, para no robarle el turno a una que apenas se está recargando)
+    else o.libreDesde = 0;
   };
   window.addEventListener('pagehide', () => { if (!o.quedar) { const l = leerL(); if (l && l.n === N) { try { localStorage.removeItem(LSK.tab); } catch (e) { } } } });
   window.addEventListener('storage', ev => { if (ev.key === LSK.tab) o.latir(); });
