@@ -310,7 +310,7 @@ async function rpc(fn, p, ms) {
    aquí solo se guarda lo propio de esta laptop: qué ticket salió, la impresora, las reglas de estaciones.
    ===================================================================== */
 const LINEA_ON = false;   // true solo en la versión CON CoDi (pedidos en línea con pago por código); la versión normal no los muestra
-const LSK = { cfg: 'dm.cfg.v1', ped: 'dm.pedidos.v1', tk: 'dm.tickets.v1', cont: 'dm.cont.v1', pref: 'dm.pref.v1', ses: 'dm.ses.v1', acc: 'dm.acc.v1', llave: 'dm.llave.v1' };
+const LSK = { cfg: 'dm.cfg.v1', ped: 'dm.pedidos.v1', tk: 'dm.tickets.v1', cont: 'dm.cont.v1', pref: 'dm.pref.v1', ses: 'dm.ses.v1', acc: 'dm.acc.v1', llave: 'dm.llave.v1', tab: 'dm.pestana.v1' };
 function armarCfg(saved) {
   const c = clone(BASE);
   c.estaciones.forEach(e => { e.recibeCategorias = lista(e.recibeCategorias); e.recibeProductos = lista(e.recibeProductos); e.notas = e.notas || {}; e.encendida = e.encendida !== false; });
@@ -969,12 +969,13 @@ async function bleImprimirTicket(slot, t) {
   if (t.estado === 'Imprimiendo' || t.estado === 'Enviado' && t.destino !== '__prueba') return false;
   t.veces = (t.veces || 0) + 1; t.estado = 'Imprimiendo';          // el contador se guarda ANTES de mandar: si se corta a medias, el reintento sale marcado REIMPRESIÓN
   if (t.destino !== '__prueba') guardarDatos();
-  try { await bleEnviar(slot, bytesDe([t])); t.estado = 'Enviado'; t.enviadoEn = iso(); t.metodo = 'ble'; t.fallo = ''; return true; }
+  try { await bleEnviar(slot, bytesDe([t])); t.estado = 'Enviado'; t.enviadoEn = iso(); t.metodo = 'ble'; t.fallo = ''; if (t.destino !== '__prueba') guardarDatos(); return true; }   // se guarda al instante: si la página se cierra justo después, este ticket no se repite
   catch (e) { t.estado = 'Pendiente'; t.fallo = (e.name === 'NetworkError' ? 'Se cortó la conexión mientras se mandaba el ticket (impresora apagada, lejos o sin papel).' : textoErrorBle(e)); log('BLE ' + slot + ': no salió el ticket ' + (estacion(t.destino) ? estacion(t.destino).nombre : t.destino) + ': ' + t.fallo); return false; }
 }
 async function imprimirPendientes(todos) {   // todos=false: solo lo que ya falló al mandarse; todos=true: también lo guardado sin imprimir
   if (barriendo) return { ok: false, msg: 'Ya se está imprimiendo.' };
-  const lst = pendientesHoy().filter(t => (todos || t.fallo) && aquiImprime(t.destino) && BLE[slotDe(t.destino)]);
+  const reciente = t => Date.now() - Date.parse(t.hora) < 3 * 3600 * 1000;   // con "Imprimir al enviar" prendido, también salen los que no alcanzaron a empezar (se cerró la página a media tanda), si son de las últimas 3 horas
+  const lst = pendientesHoy().filter(t => (todos || t.fallo || (PREF.auto && reciente(t))) && aquiImprime(t.destino) && BLE[slotDe(t.destino)]);
   if (!lst.length) return { ok: true, n: 0, msg: 'No hay tickets pendientes para las impresoras conectadas.' };
   barriendo = true; let ok = 0;
   try { for (const t of lst) { if (await bleImprimirTicket(slotDe(t.destino), t)) ok++; await sleep(300); } }
@@ -1235,6 +1236,7 @@ function procesarComandas(rows) {
   beep(2); guardarDatos();
 }
 async function imprimirAuto(p, tks) {
+  if (!PREF.auto) { guardarDatos(); refrescar(); return; }   // casilla «Imprimir al enviar la comanda» apagada: quedan Pendientes hasta «Imprimir pendientes»
   if (PREF.metodo !== 'ble') { for (const t of tks) if (t.estado === 'Pendiente') t.fallo = 'El método elegido no imprime solo: imprímala desde Historial.'; guardarDatos(); refrescar(); return; }
   for (const t of tks) {
     if (t.estado !== 'Pendiente' || !aquiImprime(t.destino)) continue;
@@ -1417,7 +1419,7 @@ function pintarCuentas() {
       + (c.pedida ? '<div class="aviso info" style="margin-top:0">🔔 La mesera pidió la cuenta a las ' + esc(horaDe(c.pedida)) + (ec.nivel === 'ok' ? '' : '. Imprímela y entrégasela.') + '</div>' : '')
       + '<div class="chico suave">' + c.comandas + ' comanda' + (c.comandas === 1 ? '' : 's') + ' · desde ' + esc(horaDe(c.desde)) + ' · ' + esc(c.meseras.join(', ')) + (c.prueba ? ' · <b>incluye pruebas</b>' : '') + '</div>'
       + detalle
-      + '<div class="chico" style="margin:6px 0;font-weight:700">' + ({ no: '① Cuenta aún no impresa', cambio: '⚠ Se agregó algo después de imprimir la cuenta (la impresa era de ' + (ec.t ? monto2(ec.t.total) : '') + '). Imprímela otra vez.', espera: '① La cuenta espera a la impresora: sale en cuanto esté conectada.', ok: '✔ Cuenta impresa a las ' + esc(horaDe(ec.t ? ec.t.hora : '')) + '. Entrégala; cuando la mesera traiga el pago, regístralo abajo.' })[ec.nivel] + '</div>'
+      + '<div class="chico" style="margin:6px 0;font-weight:700">' + ({ no: '① Cuenta aún no impresa', cambio: '⚠ La cuenta cambió después de imprimirla (la impresa era de ' + (ec.t ? monto2(ec.t.total) : '') + ', ahora es de ' + monto2(c.total) + '). Imprímela otra vez.', espera: '① La cuenta espera a la impresora: sale en cuanto esté conectada.', ok: '✔ Cuenta impresa a las ' + esc(horaDe(ec.t ? ec.t.hora : '')) + '. Entrégala; cuando la mesera traiga el pago, regístralo abajo.' })[ec.nivel] + '</div>'
       + botones
       + '<div class="cobro"><div class="chico" style="font-weight:700;margin-bottom:4px">② Registrar el cobro' + (libre ? '' : ' <span class="suave" style="font-weight:400">· se activa cuando se imprime la cuenta</span>') + '</div>'
       + '<div class="fila' + (libre ? '' : ' bloq') + '"><select data-metodo-pago="' + esc(c.mesa) + '" style="width:auto"' + dis + '><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option></select><input type="number" inputmode="decimal" min="0" step="any" placeholder="Recibido" data-recibido="' + esc(c.mesa) + '" style="width:120px"' + dis + '><button class="b" data-cobrar="' + esc(c.mesa) + '"' + dis + '>💵 Cobrar mesa</button></div>'
@@ -1697,7 +1699,42 @@ document.addEventListener('change', async ev => {
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { if (ev.target.id === 'eClave') entrarDuena(); else if (ev.target.id === 'cClave2') crearDuena(); } });
 
+/* ---------- Una sola pestaña a la vez ----------
+   Dos pestañas de la dueña en el mismo navegador se pisarían los datos guardados y pelearían por la impresora.
+   La que llegó primero "tiene el turno"; la otra queda tapada con un aviso y no sincroniza ni imprime nada. */
+const PEST = (() => {
+  const ID = (() => { try { let v = sessionStorage.getItem('dm.pestana.id'); if (!v) { v = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('dm.pestana.id', v); } return v; } catch (e) { return 'x'; } })();
+  const N = Math.random().toString(36).slice(2, 10), FRESCO = 15000;
+  const leerL = () => { try { return JSON.parse(localStorage.getItem(LSK.tab) || 'null'); } catch (e) { return null; } };
+  const ponerL = (extra) => { try { localStorage.setItem(LSK.tab, JSON.stringify(Object.assign({ id: ID, n: N, t: Date.now() }, extra || {}))); } catch (e) { } };
+  const vigente = l => l && Date.now() - l.t < FRESCO;
+  const o = { activa: true, quedar: false };
+  let tomar = false; try { tomar = sessionStorage.getItem('dm.pestana.tomar') === '1'; sessionStorage.removeItem('dm.pestana.tomar'); } catch (e) { }
+  const l0 = leerL();
+  if (lsOk && !tomar && vigente(l0) && l0.n !== N) o.activa = false; else if (lsOk) ponerL();
+  o.bloquear = function () {
+    if (document.getElementById('pestLock')) return;
+    const d = document.createElement('div'); d.id = 'pestLock';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(40,28,16,.94);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:16px/1.45 "Segoe UI",Roboto,Arial,sans-serif';
+    d.innerHTML = '<div style="max-width:420px"><div style="font-size:42px">🔒</div><h2 style="margin:8px 0">Ya hay otra ventana del panel abierta</h2><p>Para que no se enrede la impresora ni se pisen los datos, el panel solo trabaja en <b>una ventana a la vez</b>. Cierre esta ventana, o use esta si la otra ya no sirve.</p><button id="pestTomar" style="font:inherit;font-weight:700;padding:12px 22px;border:0;border-radius:10px;background:#f2a900;color:#241a0f;cursor:pointer">Usar esta ventana</button></div>';
+    document.documentElement.appendChild(d);
+    for (const el of document.body.children) el.setAttribute('inert', '');
+    document.getElementById('pestTomar').onclick = () => { try { sessionStorage.setItem('dm.pestana.tomar', '1'); } catch (e) { } o.quedar = true; ponerL(); location.reload(); };
+  };
+  o.latir = function () {
+    if (!lsOk) return;
+    const l = leerL();
+    if (o.activa) { if (l && l.n !== N && vigente(l)) { o.quedar = true; location.reload(); return; } ponerL(); }
+    else if (!l || !vigente(l)) location.reload();      // la otra se cerró: esta pasa a trabajar
+  };
+  window.addEventListener('pagehide', () => { if (!o.quedar) { const l = leerL(); if (l && l.n === N) { try { localStorage.removeItem(LSK.tab); } catch (e) { } } } });
+  window.addEventListener('storage', ev => { if (ev.key === LSK.tab) o.latir(); });
+  setInterval(() => o.latir(), 2000);
+  return o;
+})();
+
 /* ---------- Arranque ---------- */
+if (!PEST.activa) PEST.bloquear(); else {
 if (!lsOk) $('avisoStorage').classList.remove('oculto');
 if ('serial' in navigator) navigator.serial.getPorts().then(ps => { if (ps.length === 1 && impIds().length) { PUERTOS[impIds()[0]] = ps[0]; log('puerto autorizado reutilizado como ' + impNombre(impIds()[0])); } }).catch(() => { });
 if ('serial' in navigator && navigator.serial.addEventListener) navigator.serial.addEventListener('disconnect', e => { for (const s of impIds()) if (PUERTOS[s] === e.target) { PUERTOS[s] = null; log(impNombre(s) + ' se desconectó'); } });
@@ -1710,6 +1747,7 @@ log(VERSION + ' iniciada; método ' + PREF.metodo);
 pintarNav();
 if (LIBRE) $('bSalir').classList.add('oculto');   // sin cuentas no hay "salir"
 if (!CONFIG_OK) mostrarLogin('lgConfig'); else if (SES) { mostrarApp(); sincronizar(); } else decidirLogin();
+}
 
 </script>
 </body>
