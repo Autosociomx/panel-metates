@@ -287,7 +287,7 @@ const LLAVE = String(MT.key || '').trim();
 const MODO_LOCAL = LOCAL_DISPONIBLE && MT.url === 'local';   // solo existe en la versión de prueba local; en la normal LOCAL_DISPONIBLE es false
 const CONFIG_OK = MODO_LOCAL || (/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(API) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(API)) && LLAVE.length >= 20 && !/PEGA/i.test(LLAVE + API);
 const LIBRE = MT.libre === true;   // acceso libre: sin usuarios ni contraseñas que escribir; la dueña entra con su link y la mesera solo escribe su nombre
-class ErrRed extends Error { constructor(m, http) { super(m); this.red = !http; this.http = http || 0; } }
+class ErrRed extends Error { constructor(m, http) { super(m); this.red = !http || http >= 500 || http === 408 || http === 429; this.http = http || 0; } }   // sin señal, o el servidor tropezó (5xx): la comanda se queda guardada y se manda sola (el servidor ignora repetidas)
 async function rpc(fn, p, ms) {
   if (MODO_LOCAL) return LOCAL_RPC(fn, p);
   const h = { 'Content-Type': 'application/json', apikey: LLAVE };
