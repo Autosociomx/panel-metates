@@ -340,13 +340,15 @@ function armarCfg(saved) {
   const c = clone(BASE);
   c.estaciones.forEach(e => { e.recibeCategorias = lista(e.recibeCategorias); e.recibeProductos = lista(e.recibeProductos); e.notas = e.notas || {}; e.encendida = e.encendida !== false; });
   c.pieCuenta = c.pieCuenta || '';
+  c.qrPedidos = c.qrPedidos || '';
   if (saved) {
     for (const s of lista(saved.estaciones)) { const e = c.estaciones.find(x => x.id === s.id); if (e) { if (s.nombre) e.nombre = s.nombre; e.encendida = s.encendida !== false; e.recibeCategorias = lista(s.recibeCategorias); e.recibeProductos = lista(s.recibeProductos); } }
     if (typeof saved.pieCuenta === 'string') c.pieCuenta = saved.pieCuenta;
+    if (typeof saved.qrPedidos === 'string') c.qrPedidos = saved.qrPedidos;
   }
   return c;
 }
-function guardarCfg() { guardar(LSK.cfg, { estaciones: CFG.estaciones.map(e => ({ id: e.id, nombre: e.nombre, encendida: e.encendida, recibeCategorias: e.recibeCategorias, recibeProductos: e.recibeProductos })), pieCuenta: CFG.pieCuenta }); }
+function guardarCfg() { guardar(LSK.cfg, { estaciones: CFG.estaciones.map(e => ({ id: e.id, nombre: e.nombre, encendida: e.encendida, recibeCategorias: e.recibeCategorias, recibeProductos: e.recibeProductos })), pieCuenta: CFG.pieCuenta, qrPedidos: CFG.qrPedidos }); }
 const defMetodo = () => navigator.bluetooth ? 'ble' : ('serial' in navigator ? 'serial' : 'ventana');
 let CFG = armarCfg(leer(LSK.cfg, null));
 let PEDIDOS = leer(LSK.ped, []);
@@ -514,6 +516,7 @@ const renglonesDe = tk => tk.fijos || armarRenglones(tk);
 function textoVista(rengs) {
   const out = [];
   for (const x of rengs) {
+    if (x.qr) { out.push(' '.repeat(Math.max(0, Math.floor((ANCHO - 12) / 2))) + '[ CÓDIGO QR ]'); }
     const ancho = x.f.includes('g') ? 16 : ANCHO;
     for (const l of partir(x.t, ancho)) {
       let t = l;
@@ -551,11 +554,104 @@ function codificar(s, sinAc) {
   }
   return out;
 }
+/* ---------- QR propio (modo byte, corrección M, versiones 1–10); sin librerías de terceros ---------- */
+const QR = (() => {
+  const EXP = new Array(512), LOG = new Array(256);
+  for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => a && b ? EXP[LOG[a] + LOG[b]] : 0;
+  function rs(data, n) {
+    let g = [1];
+    for (let i = 0; i < n; i++) { const ng = new Array(g.length + 1).fill(0); g.forEach((c, j) => { ng[j] ^= c; ng[j + 1] ^= mul(c, EXP[i]); }); g = ng; }
+    const r = new Array(n).fill(0);
+    for (const d of data) { const f = d ^ r.shift(); r.push(0); for (let j = 0; j < n; j++) r[j] ^= mul(g[j + 1], f); }
+    return r;
+  }
+  // nivel M: [palabras de corrección por bloque, bloques grupo 1, datos por bloque g1, bloques g2, datos por bloque g2]
+  const TAB = [null, [10, 1, 16, 0, 0], [16, 1, 28, 0, 0], [26, 1, 44, 0, 0], [18, 2, 32, 0, 0], [24, 2, 43, 0, 0], [16, 4, 27, 0, 0], [18, 4, 31, 0, 0], [22, 2, 38, 2, 39], [22, 3, 36, 2, 37], [26, 4, 43, 1, 44]];
+  const ALIN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+  function matriz(texto) {
+    const bytes = [...new TextEncoder().encode(texto)];
+    let v = 1; for (; v <= 6; v++) { const t = TAB[v], cap = t[1] * t[2] + t[3] * t[4]; if (4 + (v < 10 ? 8 : 16) + 8 * bytes.length <= cap * 8) break; }
+    if (v > 6) return null;   // direcciones de hasta ~100 caracteres; más larga, el ticket imprime el texto
+    const t = TAB[v], cap = t[1] * t[2] + t[3] * t[4], bits = [];
+    const put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    put(0, Math.min(4, cap * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+    const data = []; for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    for (let p = 0; data.length < cap; p++) data.push(p % 2 ? 0x11 : 0xEC);
+    const bloques = []; let k = 0;
+    for (let g = 0; g < 2; g++) for (let b = 0; b < t[1 + g * 2]; b++) { const d = data.slice(k, k += t[2 + g * 2]); bloques.push({ d, e: rs(d, t[0]) }); }
+    const fin = [];
+    for (let i = 0; i < Math.max(t[2], t[4]); i++) bloques.forEach(b => { if (i < b.d.length) fin.push(b.d[i]); });
+    for (let i = 0; i < t[0]; i++) bloques.forEach(b => fin.push(b.e[i]));
+    const n = 17 + 4 * v, M = [...Array(n)].map(() => new Array(n).fill(0)), F = [...Array(n)].map(() => new Array(n).fill(false));
+    const set = (r, c, val) => { M[r][c] = val ? 1 : 0; F[r][c] = true; };
+    const ojo = (r, c) => { for (let i = -1; i <= 7; i++) for (let j = -1; j <= 7; j++) { const y = r + i, x = c + j; if (y < 0 || x < 0 || y >= n || x >= n) continue; set(y, x, i >= 0 && i <= 6 && j >= 0 && j <= 6 && (i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4))); } };
+    ojo(0, 0); ojo(0, n - 7); ojo(n - 7, 0);
+    for (let i = 8; i < n - 8; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const al = ALIN[v];
+    for (const r of al) for (const c of al) { if (F[r][c]) continue; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) set(r + i, c + j, Math.max(Math.abs(i), Math.abs(j)) !== 1); }
+    set(n - 8, 8, 1);
+    for (let i = 0; i < 9; i++) { F[8][i] = F[i][8] = true; } for (let i = 0; i < 8; i++) { F[8][n - 1 - i] = F[n - 1 - i][8] = true; }
+    if (v >= 7) for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { F[i][n - 11 + j] = F[n - 11 + j][i] = true; }
+    const dbits = []; fin.forEach(b => { for (let i = 7; i >= 0; i--) dbits.push((b >> i) & 1); });
+    let bi = 0;
+    for (let c = n - 1; c > 0; c -= 2) { if (c === 6) c--; for (let s = 0; s < n; s++) { const r = ((c + 1) & 2) ? s : n - 1 - s; for (let d = 0; d < 2; d++) { const x = c - d; if (!F[r][x]) M[r][x] = bi < dbits.length ? dbits[bi++] : 0; } } }
+    const MASK = [(r, c) => (r + c) % 2 === 0, r => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0, (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0, (r, c) => (r * c) % 2 + (r * c) % 3 === 0, (r, c) => ((r * c) % 2 + (r * c) % 3) % 2 === 0, (r, c) => ((r + c) % 2 + (r * c) % 3) % 2 === 0];
+    function conFormato(m) {
+      const A = M.map((row, r) => row.map((val, c) => F[r][c] ? val : val ^ (MASK[m](r, c) ? 1 : 0)));
+      let rem = m; for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      const f = ((m << 10) | rem) ^ 0x5412;   // nivel M = 00
+      const bit = i => (f >> i) & 1;
+      for (let i = 0; i <= 5; i++) A[i][8] = bit(i);
+      A[7][8] = bit(6); A[8][8] = bit(7); A[8][7] = bit(8);
+      for (let i = 9; i < 15; i++) A[8][14 - i] = bit(i);
+      for (let i = 0; i < 8; i++) A[8][n - 1 - i] = bit(i);
+      for (let i = 8; i < 15; i++) A[n - 15 + i][8] = bit(i);
+      A[n - 8][8] = 1;
+      if (v >= 7) { let r2 = v; for (let i = 0; i < 12; i++) r2 = (r2 << 1) ^ ((r2 >>> 11) * 0x1F25); const vb = (v << 12) | r2; for (let i = 0; i < 18; i++) { const b = (vb >> i) & 1, a = Math.floor(i / 3), c = n - 11 + i % 3; A[a][c] = b; A[c][a] = b; } }
+      return A;
+    }
+    function castigo(A) {
+      let p = 0;
+      for (let o = 0; o < 2; o++) for (let i = 0; i < n; i++) { let run = 1; for (let j = 1; j < n; j++) { const a = o ? A[j][i] : A[i][j], b = o ? A[j - 1][i] : A[i][j - 1]; if (a === b) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+      for (let i = 0; i < n - 1; i++) for (let j = 0; j < n - 1; j++) { const s = A[i][j] + A[i + 1][j] + A[i][j + 1] + A[i + 1][j + 1]; if (s === 0 || s === 4) p += 3; }
+      let neg = 0; A.forEach(r => r.forEach(x => neg += x)); p += Math.floor(Math.abs(neg * 20 - n * n * 10) / (n * n)) * 10;
+      return p;
+    }
+    let mejor = null, pm = Infinity;
+    for (let m = 0; m < 8; m++) { const A = conFormato(m), p = castigo(A); if (p < pm) { pm = p; mejor = A; } }
+    return mejor;
+  }
+  // Imagen raster ESC/POS (GS v 0), centrada en el ancho del papel (384 puntos en 58 mm)
+  function escpos(texto, anchoPuntos = 384) {
+    const A = matriz(texto); if (!A) return [];
+    const n = A.length + 8, esc = Math.max(1, Math.min(8, Math.floor(Math.min(anchoPuntos, 300) / n))), lado = n * esc, ox = Math.floor((anchoPuntos - lado) / 2), bpr = anchoPuntos / 8;
+    const out = [0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, lado & 255, lado >> 8];
+    for (let y = 0; y < lado; y++) {
+      const fila = new Array(bpr).fill(0), my = Math.floor(y / esc) - 4;
+      for (let x = 0; x < lado; x++) { const mx = Math.floor(x / esc) - 4; if (my >= 0 && mx >= 0 && my < A.length && mx < A.length && A[my][mx]) { const px = ox + x; fila[px >> 3] |= 0x80 >> (px & 7); } }
+      out.push(...fila);
+    }
+    out.push(0x0A);
+    return out;
+  }
+  function svg(texto, px = 180) {
+    const A = matriz(texto); if (!A) return '';
+    const n = A.length + 8; let d = '';
+    A.forEach((r, y) => r.forEach((x, c) => { if (x) d += 'M' + (c + 4) + ' ' + (y + 4) + 'h1v1h-1z'; }));
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px + '" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+  }
+  return { matriz, escpos, svg };
+})();
+const RQR = url => ({ t: url, f: 'c', qr: url });   // renglón con código QR (el texto es la dirección, por si no se puede dibujar)
 function bytesEscPos(rengs, sinAc) {
   const b = [0x1B, 0x40, 0x1B, 0x74, 0x02];
   for (const x of rengs) {
     const f = x.f;
     b.push(0x1B, 0x61, f.includes('c') ? 1 : 0, 0x1B, 0x45, f.includes('b') ? 1 : 0, 0x1D, 0x21, f.includes('g') ? 0x11 : 0);
+    if (x.qr) { const q = QR.escpos(x.qr); if (q.length) { b.push(0x1B, 0x61, 0, ...q); continue; } }
     for (const l of partir(x.t, f.includes('g') ? 16 : ANCHO)) b.push(...codificar(l, sinAc), 0x0A);
   }
   b.push(0x1D, 0x21, 0, 0x1B, 0x45, 0, 0x1B, 0x61, 0, 0x1B, 0x64, 0x04);
@@ -743,6 +839,7 @@ function crearCuenta(mesa, porPers) {
   c.push(R('TOTAL ' + monto2(cta.total), 'cg'));
   c.push(R(linea())); c.push(R('Forma de pago: _______________'));
   if (CFG.pieCuenta) partir(CFG.pieCuenta, ANCHO).forEach(l => c.push(R(l, 'c')));
+  if (CFG.qrPedidos) { c.push(R(linea())); c.push(R('PIDA EN LINEA', 'cb')); c.push(R('Escanee y pida desde su celular', 'c')); c.push(RQR(CFG.qrPedidos)); }
   const marcas = cta.prueba ? ['INCLUYE PEDIDOS DE PRUEBA'] : [];
   const ped = { folio: 'CUENTA-M' + mesa.replace(/[^A-Za-z0-9]/g, '') + '-' + iso().slice(11).replace(/:/g, ''), mesa, mesera: cta.meseras.join(', ') };
   const tk = nuevoTicket(caja.id, caja.id, ped, c, marcas, 'cuenta'); tk.modo = modo; tk.total = cta.total;   // lo que decía la cuenta impresa
@@ -853,6 +950,7 @@ const esc2 = esc;
 function htmlPapel(tks) {
   const hojas = tks.map(t => '<section>' + renglonesDe(t).flatMap(x => {
     const ancho = x.f.includes('g') ? 16 : ANCHO, cl = 'l' + (x.f.includes('c') ? ' c' : '') + (x.f.includes('g') ? ' g' : '') + (x.f.includes('b') ? ' b' : '');
+    if (x.qr) { const sv = QR.svg(x.qr, 170); if (sv) return ['<div class="l c">' + sv + '</div>']; }
     return partir(x.t, ancho).map(l => '<div class="' + cl + '">' + (esc2(l) || '&nbsp;') + '</div>');
   }).join('') + '</section>').join('<div class="corte">- - - - - - - - - - - -</div>');
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tickets Los Metates</title>
@@ -1607,7 +1705,7 @@ function pintarReglas() {
       + '<label class="cks" style="margin:4px 0"><input type="checkbox" data-rencendida="' + esc(e.id) + '"' + (e.encendida ? ' checked' : '') + '> En servicio (si se apaga, sus tickets quedan detenidos)</label>'
       + '<label class="et">Recibe todo de la categoría</label><div class="cks">' + CFG.categorias.map(k => '<label><input type="checkbox" data-rcat="' + esc(e.id) + '" value="' + esc(k) + '"' + (e.recibeCategorias.includes(k) ? ' checked' : '') + '> ' + esc(k) + '</label>').join('') + '</div>'
       + '<details><summary>Platillos sueltos (' + e.recibeProductos.length + ')</summary><div class="cks">' + CFG.productos.map(p => '<label><input type="checkbox" data-rprod="' + esc(e.id) + '" value="' + esc(p.id) + '"' + (e.recibeProductos.includes(p.id) ? ' checked' : '') + '> ' + esc(p.nombre) + '</label>').join('') + '</div></details></div>').join('') + '</div>'
-    + '<h2>Pie de la cuenta</h2><div class="panel"><label class="et" for="inPie">Texto al pie de la cuenta (opcional)</label><input type="text" id="inPie" maxlength="120" value="' + esc(CFG.pieCuenta) + '" placeholder="Por ejemplo: Gracias por su visita"><p class="chico suave" style="margin-bottom:0">Las meseras y sus equipos (Burrero 1 o 2) se manejan en el <b>Panel</b>. Las mesas y la carta vienen del archivo de configuración del negocio.</p></div>'
+    + '<h2>Pie de la cuenta</h2><div class="panel"><label class="et" for="inPie">Texto al pie de la cuenta (opcional)</label><input type="text" id="inPie" maxlength="120" value="' + esc(CFG.pieCuenta) + '" placeholder="Por ejemplo: Gracias por su visita"><label class="et" for="inQr" style="margin-top:10px">Código QR de la página de pedidos (sale al final de cada cuenta)</label><input type="url" id="inQr" maxlength="100" value="' + esc(CFG.qrPedidos) + '" placeholder="https://… dirección de su página de pedidos"><div class="chico suave">Déjelo vacío para no imprimir QR. Hasta 100 caracteres.' + (CFG.qrPedidos ? '</div><div style="margin-top:6px">' + QR.svg(CFG.qrPedidos, 120) : '') + '</div><p class="chico suave" style="margin-bottom:0">Las meseras y sus equipos (Burrero 1 o 2) se manejan en el <b>Panel</b>. Las mesas y la carta vienen del archivo de configuración del negocio.</p></div>'
     + '<div class="fila"><button class="b mal" data-restablecer="1">Restablecer a los valores de Los Metates</button></div>'
     + '<h2>Carta</h2><div class="panel"><p class="chico suave" style="margin-top:0">' + esc(CFG.carta.fuente) + '. ' + esc(CFG.carta.nota) + ' Los precios no se editan aquí; vienen de la carta.</p></div>';
   $('v-reglas').innerHTML = h;
@@ -1765,6 +1863,7 @@ document.addEventListener('change', async ev => {
   if (d.rcat) { const e = est(d.rcat); e.recibeCategorias = t.checked ? [...new Set(e.recibeCategorias.concat([t.value]))] : e.recibeCategorias.filter(x => x !== t.value); guardarCfg(); pintarReglas(); return; }
   if (d.rprod) { const e = est(d.rprod); e.recibeProductos = t.checked ? [...new Set(e.recibeProductos.concat([t.value]))] : e.recibeProductos.filter(x => x !== t.value); guardarCfg(); const ab = [...document.querySelectorAll('#v-reglas details')].map(x => x.open); pintarReglas(); document.querySelectorAll('#v-reglas details').forEach((x, i) => { x.open = ab[i]; }); return; }
   if (t.id === 'inPie') { CFG.pieCuenta = t.value.trim(); guardarCfg(); return; }
+  if (t.id === 'inQr') { const u = t.value.trim(); if (u && !/^https?:\/\/\S+$/.test(u)) { aviso('La dirección debe empezar con https://', 'mal'); return; } CFG.qrPedidos = u; guardarCfg(); aviso(u ? 'Listo: la cuenta imprimirá el QR de la página de pedidos.' : 'La cuenta ya no imprime QR.', 'ok'); if (typeof pintarReglas === 'function') pintarReglas(); return; }
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { if (ev.target.id === 'eClave') entrarDuena(); else if (ev.target.id === 'cClave2') crearDuena(); } });
 
