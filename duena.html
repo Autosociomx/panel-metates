@@ -113,6 +113,31 @@ button.b.bien{background:var(--ok);border-color:#1f6e30;color:#fff;font-weight:8
 .punto-g.on{background:#4caf60}
 .alertas .aviso{margin:4px 0}
 .e-Recibida{background:#dbe8f7;color:#1a4f8b}.e-Nueva-s{background:#fff3cf;color:var(--aviso)}
+.tablero{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;align-items:start}
+.vm-tiras{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:12px}
+.vm-tira{background:var(--papel);border:1px solid var(--borde);border-top:6px solid var(--c,#999);border-radius:12px;padding:10px 12px}
+.vm-tira .n{font:800 17px var(--titulo);text-transform:uppercase;display:flex;gap:6px;align-items:center}
+.vm-tira .v{font:800 28px var(--titulo);line-height:1.1;margin-top:2px}
+.vm-tira.total{background:var(--base);color:#fff;border-color:var(--base);border-top-color:var(--acento)}.vm-tira.total .v{color:var(--acento)}
+.col-m{background:var(--papel);border:1px solid var(--borde);border-radius:14px;overflow:hidden}
+.col-m>.cab-m{background:var(--c,#555);color:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center}
+.col-m>.cab-m .nm{font:800 20px var(--titulo);text-transform:uppercase;flex:1;min-width:0}
+.col-m>.cab-m .tt{font:800 22px var(--titulo)}
+.col-m .cuerpo-m{padding:10px;display:flex;flex-direction:column;gap:10px}
+.cmd{border:1px solid var(--borde);border-left:7px solid var(--c,#999);border-radius:10px;background:#fff;padding:10px 12px}
+.cmd.nueva{border-left-color:var(--mal);box-shadow:0 0 0 2px #fde0dc}
+.cmd .top{display:flex;gap:8px;align-items:baseline}
+.cmd .mesa{font:800 26px var(--titulo);text-transform:uppercase;line-height:1;white-space:nowrap}
+.cmd .fol{font:700 14px var(--titulo);color:var(--suave);margin-top:4px}
+.cmd .tot{margin-left:auto;font:800 22px var(--titulo)}
+.cmd .its{margin:8px 0;padding:8px 0;border-top:1px dashed var(--borde);border-bottom:1px dashed var(--borde)}
+.cmd .it{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;font-size:16px;padding:2px 0}
+.cmd .it .q{font:800 18px var(--titulo);text-align:right}
+.cmd .acc{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cmd .acc .b{margin-left:auto}
+.hechas summary{cursor:pointer;font-weight:700;padding:4px 2px}
+.hecha{display:flex;gap:8px;align-items:center;padding:6px 2px;border-bottom:1px solid #eee;font-size:14px}.hecha:last-child{border-bottom:0}
+.vacio-m{color:var(--suave);font-size:14px;text-align:center;padding:14px 4px}
 .tit-sec{display:flex;align-items:baseline;gap:10px}.tit-sec h2{margin:14px 0 8px}.tit-sec .chico{margin-left:auto}
 @media(max-width:900px){.codigo{font-size:34px}}
 .cobro{margin-top:10px;padding-top:8px;border-top:1px dashed var(--borde)}.cobro .bloq{opacity:.5}
@@ -1326,6 +1351,52 @@ function escaleraHtml() {
     + '<details' + (on ? '' : ' open') + '><summary>Prender estaciones, una por una</summary><div class="chico suave" style="margin:6px 0">Prende una cuando esa estación ya vaya a trabajar con el ticket. Si solo hay una impresora, todo lo que prendas sale en ella; con varias, cada estación sale en la impresora que marques en <b>Impresión</b>.</div>' + ests.map(fila).join('') + '</details></div>';
 }
 
+/* ---------- Tablero: comandas de hoy agrupadas por mesera, con lo que lleva vendido cada una ---------- */
+const COLORES_M = ['#1a5f9e', '#b3501d', '#6b3fa0', '#1f7a4d', '#a8326e', '#00727a', '#7a5a00', '#4a4f9e'];
+function colorMesera(id) {
+  const orden = MESERAS.map(m => String(m.id));
+  let i = orden.indexOf(String(id));
+  if (i < 0) { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; i = h; }
+  return id === 'linea' ? '#173322' : COLORES_M[i % COLORES_M.length];
+}
+function itemsCmdHtml(p) {
+  return '<div class="its">' + p.items.map(it => '<div class="it"><span class="q">' + it.qty + '×</span><span>' + esc(it.nombre)
+    + ((it.mods && it.mods.length) || it.nota ? '<div class="chico suave">' + esc(lista(it.mods).concat(it.nota ? [it.nota] : []).join(' · ')) + '</div>' : '') + '</span></div>').join('')
+    + (p.nota ? '<div class="chico" style="margin-top:4px"><b>Nota:</b> ' + esc(p.nota) + '</div>' : '') + '</div>';
+}
+function tableroMeseras(hoyP) {
+  const grupos = new Map();
+  const grupo = (id, nombre) => { const k = String(id); if (!grupos.has(k)) grupos.set(k, { id: k, nombre, peds: [], total: 0, comandas: 0, porCobrar: 0 }); return grupos.get(k); };
+  MESERAS.filter(m => m.activa && m.conectada).forEach(m => grupo(m.id, m.nombre));
+  for (const p of hoyP) {
+    const g = grupo(p.origen === 'linea' ? 'linea' : p.meseraId, p.origen === 'linea' ? 'Pedidos en línea' : (p.mesera || '—'));
+    g.peds.push(p);
+    if (p.estado !== 'Cancelado') { g.total += p.total; g.comandas++; if (!p.cobro) g.porCobrar += p.total; }
+  }
+  const gs = [...grupos.values()].sort((a, b) => (a.id === 'linea') - (b.id === 'linea') || b.total - a.total || a.nombre.localeCompare(b.nombre, 'es'));
+  const totalDia = gs.reduce((s, g) => s + g.total, 0), cmdDia = gs.reduce((s, g) => s + g.comandas, 0);
+  const abiertas = hoyP.filter(p => ['Nueva', 'Recibida'].includes(estadoPedido(p))).length;
+  let h = '<div class="tit-sec"><h2>Comandas por mesera</h2><span class="chico">' + abiertas + ' por preparar · ' + hoyP.length + ' hoy</span></div>';
+  if (!gs.length) return h + '<div class="panel"><p class="suave" style="margin:0">Todavía no llega ninguna comanda hoy. Cuando una mesera mande su primera comanda, aquí aparece su columna.</p></div>';
+  h += '<div class="vm-tiras"><div class="vm-tira total"><div class="n">Vendido hoy</div><div class="v">' + pesos(totalDia) + '</div><div class="chico" style="color:#c6cdd8">' + cmdDia + ' comanda' + (cmdDia === 1 ? '' : 's') + '</div></div>'
+    + gs.map(g => '<div class="vm-tira" style="--c:' + colorMesera(g.id) + '"><div class="n">' + esc(g.nombre) + '</div><div class="v">' + pesos(g.total) + '</div><div class="chico suave">' + g.comandas + ' comanda' + (g.comandas === 1 ? '' : 's') + (g.porCobrar ? ' · por cobrar ' + pesos(g.porCobrar) : g.comandas ? ' · todo cobrado' : '') + '</div></div>').join('') + '</div>';
+  h += '<div class="tablero">' + gs.map(g => {
+    const c = colorMesera(g.id), mz = MESERAS.find(m => String(m.id) === g.id);
+    const vivas = g.peds.filter(p => ['Nueva', 'Recibida'].includes(estadoPedido(p))).sort((a, b) => a.hora.localeCompare(b.hora));
+    const hechas = g.peds.filter(p => !vivas.includes(p));
+    return '<div class="col-m" style="--c:' + c + '"><div class="cab-m">' + (mz ? '<span class="punto-g' + (mz.conectada ? ' on' : '') + '"></span>' : '') + '<span class="nm">' + esc(g.nombre) + '</span><span class="tt">' + pesos(g.total) + '</span></div><div class="cuerpo-m">'
+      + (vivas.length ? vivas.map(p => {
+        const est = estadoPedido(p);
+        return '<div class="cmd' + (est === 'Nueva' ? ' nueva' : '') + '"><div class="top"><span class="mesa">' + (p.origen === 'linea' ? 'En línea' : 'Mesa ' + esc(p.mesa)) + '</span><span class="tot">' + pesos(p.total) + '</span></div><div class="fol">#' + esc(p.folio.slice(-4)) + ' · ' + esc(hhmm(p.hora)) + ' · ' + esc(hace(Date.parse(p.hora)).toLowerCase()) + '</div>'
+          + itemsCmdHtml(p)
+          + '<div class="acc"><span class="etq e-' + est + '">' + est + '</span>' + chipImpresion(p) + '<button class="b mini bien" data-lista="' + esc(p.id) + '">✔ Lista</button></div></div>';
+      }).join('') : '<div class="vacio-m">' + (g.peds.length ? 'Nada pendiente.' : 'Conectada, sin comandas todavía.') + '</div>')
+      + (hechas.length ? '<details class="hechas"><summary>Listas y cobradas (' + hechas.length + ')</summary>' + hechas.slice().reverse().map(p => { const est = estadoPedido(p); return '<div class="hecha"><b>#' + esc(p.folio.slice(-4)) + '</b><span class="crece">' + (p.origen === 'linea' ? 'En línea' : 'Mesa ' + esc(p.mesa)) + ' · ' + esc(hhmm(p.hora)) + '</span><b>' + pesos(p.total) + '</b><span class="etq e-' + est + '">' + est + '</span></div>'; }).join('') + '</details>' : '')
+      + '</div></div>';
+  }).join('') + '</div>';
+  return h;
+}
+
 /* ---------- Panel ---------- */
 function pintarPanel() {
   const ab = TURNO.abierto, con = MESERAS.filter(m => m.activa && m.conectada).length, blOk = bleSoporte();
@@ -1336,12 +1407,6 @@ function pintarPanel() {
   h += '<div class="panel oscuro"><div class="turno-card"><div class="crece"><div class="chico" style="color:#c6cdd8">Turno</div><div class="gr" style="color:' + (ab ? '#7ddc8a' : 'var(--acento)') + '">' + (ab ? 'Abierto' : 'Cerrado') + '</div><div class="chico" style="color:#c6cdd8">' + (ab && TURNO.desde ? 'Desde las ' + hhmm(TURNO.desde) + ' · ' : '') + con + ' mesera' + (con === 1 ? '' : 's') + ' conectada' + (con === 1 ? '' : 's') + '</div></div>'
     + (ab ? '<button class="b mal gigante" data-turno="cerrar">Cerrar turno</button>' : '<button class="b prim gigante" data-iniciar="1">Iniciar día</button>') + '</div>'
     + (!ab ? '<div class="chico" style="margin-top:8px;color:#c6cdd8">«Iniciar día» abre el turno para que las meseras puedan mandar comandas' + (PREF.metodo === 'ble' && !imp.length && blOk ? ' y te pide elegir la impresora.' : '.') + '</div>' : '') + '</div>';
-  h += '<div class="panel"><div class="fila"><b class="crece" style="font:800 20px var(--titulo);text-transform:uppercase">' + (ids.length > 1 ? 'Impresoras' : 'Impresora') + '</b><span class="etq ' + (imp.length ? 'e-Enviado' : 'e-Detenido') + '">' + (ids.length > 1 ? (imp.length ? imp.length + ' de ' + ids.length + ' conectadas' : 'sin conectar') : (imp.length ? esc(imp.map(s => BLE[s].nombre).join(' + ')) + ' conectada' : 'sin conectar')) + '</span></div>'
-    + (ids.length > 1 ? ids.map(s => '<div class="chico" style="margin-top:4px"><b>' + esc(impNombre(s)) + '</b>: ' + (BLE[s] ? '🟢 ' + esc(BLE[s].nombre) : '🔴 sin conectar') + ' · <span class="suave">' + (estsDe(s).length ? esc(estsDe(s).join(', ')) : 'sin estaciones') + '</span></div>').join('') : '')
-    + (PREF.metodo !== 'ble' ? '<div class="aviso info">El método de impresión es «' + esc(nombreMetodo(PREF.metodo).split(' (')[0]) + '»: las comandas nuevas no salen solas. Cámbielo a Bluetooth directo en <b>Impresión</b>.</div>' : '')
-    + (PREF.metodo === 'ble' && !imp.length ? '<div class="aviso info">Mientras la impresora esté desconectada, las comandas quedan guardadas y salen solas al conectarla.</div>' : '')
-    + '<div class="fila" style="margin-top:6px">' + (PREF.metodo === 'ble' ? ids.filter(s => !BLE[s]).map(s => '<button class="b prim" data-ble="' + esc(s) + '"' + (blOk ? '' : ' disabled') + '>🔵 Conectar ' + (ids.length === 1 ? 'impresora' : esc(impNombre(s))) + '</button>').join('') : '') + (pend.length ? '<button class="b" data-pendientes="1">Imprimir pendientes (' + pend.length + ')</button>' : '') + '<button class="b mini" data-ver="impresion">Agregar o quitar impresoras…</button></div></div>';
-  h += escaleraHtml();
   if (LINEAS.length) {
     h += '<div class="tit-sec"><h2>Pedidos en línea por confirmar</h2><span class="chico">' + LINEAS.length + '</span></div>' + LINEAS.map(l => {
       const its = lista(l.items).map(x => itemDeServidor(x, true)), suma = r2(its.reduce((s, i) => s + i.precio * i.qty, 0));
@@ -1361,11 +1426,14 @@ function pintarPanel() {
   if (sinEst.length && cocinaPrendida()) h += '<div class="alertas"><div class="aviso info">⚠ <b>Sin estación:</b> ' + esc(sinEst.join(', ')) + '. Solo salen en la cuenta de Caja; ningún ticket de cocina los lleva. Asigna cada categoría a su estación en <button class="b mini" data-ver="reglas">⚙️ Reglas</button></div></div>';
   const conAlerta = hoyP.filter(p => alertasPropias(p).length && p.estado !== 'Cancelado').slice(0, 4);
   if (conAlerta.length) h += '<div class="alertas">' + conAlerta.map(p => '<div class="aviso info">⚠ <b>' + esc(p.folio) + '</b> (mesa ' + esc(p.mesa) + '): ' + esc(alertasPropias(p).join(' · ')) + '</div>').join('') + '</div>';
-  h += '<div class="tit-sec"><h2>Comandas de hoy</h2><span class="chico">' + hoyP.length + '</span></div><div class="panel">' + (hoyP.length ? hoyP.slice(0, 12).map(p => {
-    const est = estadoPedido(p);
-    return '<div class="fila-m"><b style="font:800 18px var(--titulo)">' + esc(p.folio.slice(-4)) + '</b><span class="crece chico">Mesa ' + esc(p.mesa) + ' · ' + esc(p.mesera) + ' · <b>' + pesos(p.total) + '</b><br><span class="suave">' + esc(hace(Date.parse(p.hora))) + (p.origen === 'linea' ? ' · en línea' : '') + '</span></span>' + chipImpresion(p) + '<span class="etq e-' + est + '">' + est + '</span>'
-      + (est === 'Nueva' || est === 'Recibida' ? '<button class="b mini" data-lista="' + esc(p.id) + '">✔ Lista</button>' : '') + '</div>';
-  }).join('') : '<p class="suave" style="margin:0">Todavía no llega ninguna comanda hoy.</p>') + '</div>';
+  h += tableroMeseras(hoyP);
+  h += '<div class="tit-sec"><h2>Impresión</h2></div>';
+  h += '<div class="panel"><div class="fila"><b class="crece" style="font:800 20px var(--titulo);text-transform:uppercase">' + (ids.length > 1 ? 'Impresoras' : 'Impresora') + '</b><span class="etq ' + (imp.length ? 'e-Enviado' : 'e-Detenido') + '">' + (ids.length > 1 ? (imp.length ? imp.length + ' de ' + ids.length + ' conectadas' : 'sin conectar') : (imp.length ? esc(imp.map(s => BLE[s].nombre).join(' + ')) + ' conectada' : 'sin conectar')) + '</span></div>'
+    + (ids.length > 1 ? ids.map(s => '<div class="chico" style="margin-top:4px"><b>' + esc(impNombre(s)) + '</b>: ' + (BLE[s] ? '🟢 ' + esc(BLE[s].nombre) : '🔴 sin conectar') + ' · <span class="suave">' + (estsDe(s).length ? esc(estsDe(s).join(', ')) : 'sin estaciones') + '</span></div>').join('') : '')
+    + (PREF.metodo !== 'ble' ? '<div class="aviso info">El método de impresión es «' + esc(nombreMetodo(PREF.metodo).split(' (')[0]) + '»: las comandas nuevas no salen solas. Cámbielo a Bluetooth directo en <b>Impresión</b>.</div>' : '')
+    + (PREF.metodo === 'ble' && !imp.length ? '<div class="aviso info">Mientras la impresora esté desconectada, las comandas quedan guardadas y salen solas al conectarla.</div>' : '')
+    + '<div class="fila" style="margin-top:6px">' + (PREF.metodo === 'ble' ? ids.filter(s => !BLE[s]).map(s => '<button class="b prim" data-ble="' + esc(s) + '"' + (blOk ? '' : ' disabled') + '>🔵 Conectar ' + (ids.length === 1 ? 'impresora' : esc(impNombre(s))) + '</button>').join('') : '') + (pend.length ? '<button class="b" data-pendientes="1">Imprimir pendientes (' + pend.length + ')</button>' : '') + '<button class="b mini" data-ver="impresion">Agregar o quitar impresoras…</button></div></div>';
+  h += escaleraHtml();
   h += '<div class="tit-sec"><h2>Meseras</h2><span class="chico">' + MESERAS.filter(m => m.activa).length + ' activas</span></div><div class="panel">' + (MESERAS.length ? MESERAS.map(m => {
     const nb = n => (estacion('burrero' + n) || { nombre: 'Equipo ' + n }).nombre;
     return '<div class="fila-m"><span class="punto-g' + (m.conectada ? ' on' : '') + '"></span><span class="crece"><b>' + esc(m.nombre) + '</b> <span class="chico suave">@' + esc(m.usuario) + (m.activa ? '' : ' · desactivada') + ' · ' + (m.conectada ? 'conectada' : m.visto_en ? 'vista ' + esc(hace(Date.parse(m.visto_en))).toLowerCase() : 'nunca ha entrado') + '</span></span>'
