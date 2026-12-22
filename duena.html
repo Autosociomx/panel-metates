@@ -334,7 +334,7 @@ async function rpc(fn, p, ms) {
    Datos guardados en este aparato (localStorage). La verdad de las comandas está en Supabase;
    aquí solo se guarda lo propio de esta laptop: qué ticket salió, la impresora, las reglas de estaciones.
    ===================================================================== */
-const LINEA_ON = false;   // true solo en la versión CON CoDi (pedidos en línea con pago por código); la versión normal no los muestra
+const LINEA_ON = true;   // true solo en la versión CON CoDi (pedidos en línea con pago por código); la versión normal no los muestra
 const LSK = { cfg: 'dm.cfg.v1', ped: 'dm.pedidos.v1', tk: 'dm.tickets.v1', cont: 'dm.cont.v1', pref: 'dm.pref.v1', ses: 'dm.ses.v1', acc: 'dm.acc.v1', llave: 'dm.llave.v1', tab: 'dm.pestana.v1' };
 function armarCfg(saved) {
   const c = clone(BASE);
