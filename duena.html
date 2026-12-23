@@ -48,7 +48,7 @@ button.b.mal{color:var(--mal);border-color:#e3b3ae}
 button.b.mini{min-height:36px;padding:3px 10px;font-size:14px}
 button.b:disabled{opacity:.5;cursor:default}
 button.b.on{background:var(--base);color:#fff;border-color:var(--base)}
-input[type=text],input[type=number],select,textarea{width:100%;min-height:42px;padding:6px 10px;border:1px solid var(--borde);border-radius:9px;background:#fff;color:var(--tinta)}
+input[type=text],input[type=url],input[type=number],select,textarea{width:100%;min-height:42px;padding:6px 10px;border:1px solid var(--borde);border-radius:9px;background:#fff;color:var(--tinta)}
 label.et{display:block;font-size:13px;font-weight:700;color:var(--suave);margin:8px 0 3px}
 .fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fila .crece{flex:1;min-width:0}
 .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}
@@ -113,7 +113,7 @@ button.b.bien{background:var(--ok);border-color:#1f6e30;color:#fff;font-weight:8
 .punto-g.on{background:#4caf60}
 .alertas .aviso{margin:4px 0}
 .e-Recibida{background:#dbe8f7;color:#1a4f8b}.e-Nueva-s{background:#fff3cf;color:var(--aviso)}
-.tablero{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;align-items:start}
+.tablero{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-items:start}
 .vm-tiras{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:12px}
 .vm-tira{background:var(--papel);border:1px solid var(--borde);border-top:6px solid var(--c,#999);border-radius:12px;padding:10px 12px}
 .vm-tira .n{font:800 17px var(--titulo);text-transform:uppercase;display:flex;gap:6px;align-items:center}
@@ -516,7 +516,7 @@ const renglonesDe = tk => tk.fijos || armarRenglones(tk);
 function textoVista(rengs) {
   const out = [];
   for (const x of rengs) {
-    if (x.qr) { out.push(' '.repeat(Math.max(0, Math.floor((ANCHO - 12) / 2))) + '[ CÓDIGO QR ]'); }
+    if (x.qr && QR.matriz(x.qr)) { out.push(' '.repeat(Math.max(0, Math.floor((ANCHO - 13) / 2))) + '[ CÓDIGO QR ]'); continue; }
     const ancho = x.f.includes('g') ? 16 : ANCHO;
     for (const l of partir(x.t, ancho)) {
       let t = l;
@@ -554,7 +554,7 @@ function codificar(s, sinAc) {
   }
   return out;
 }
-/* ---------- QR propio (modo byte, corrección M, versiones 1–10); sin librerías de terceros ---------- */
+/* ---------- QR propio (modo byte, corrección M, versiones 1–6); sin librerías de terceros ---------- */
 const QR = (() => {
   const EXP = new Array(512), LOG = new Array(256);
   for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; }
@@ -839,7 +839,7 @@ function crearCuenta(mesa, porPers) {
   c.push(R('TOTAL ' + monto2(cta.total), 'cg'));
   c.push(R(linea())); c.push(R('Forma de pago: _______________'));
   if (CFG.pieCuenta) partir(CFG.pieCuenta, ANCHO).forEach(l => c.push(R(l, 'c')));
-  if (CFG.qrPedidos) { c.push(R(linea())); c.push(R('PIDA EN LINEA', 'cb')); c.push(R('Escanee y pida desde su celular', 'c')); c.push(RQR(CFG.qrPedidos)); }
+  if (CFG.qrPedidos) { c.push(R(linea())); c.push(R('PIDA EN LÍNEA', 'cb')); c.push(R(QR.matriz(CFG.qrPedidos) ? 'Escanee y pida desde su celular' : 'Pida desde su celular en:', 'c')); c.push(RQR(CFG.qrPedidos)); }
   const marcas = cta.prueba ? ['INCLUYE PEDIDOS DE PRUEBA'] : [];
   const ped = { folio: 'CUENTA-M' + mesa.replace(/[^A-Za-z0-9]/g, '') + '-' + iso().slice(11).replace(/:/g, ''), mesa, mesera: cta.meseras.join(', ') };
   const tk = nuevoTicket(caja.id, caja.id, ped, c, marcas, 'cuenta'); tk.modo = modo; tk.total = cta.total;   // lo que decía la cuenta impresa
@@ -1390,11 +1390,12 @@ function pon(id, h) {                            // repinta solo si cambió, sin
   const clave = (x, i) => [...x.attributes].filter(a => a.name.startsWith('data-')).map(a => a.name + '=' + a.value).join('&') + (x.type === 'checkbox' ? '|' + x.value : '') || ('#' + i);
   const val = x => (x.type === 'checkbox' || x.type === 'radio') ? x.checked : x.value;
   const guardados = new Map(ctl(el).map((x, i) => [clave(x, i), val(x)]));
-  const ab = [...el.querySelectorAll('details')].map(d => d.open);
+  const kd = (d, i) => d.dataset.k || '#' + i;
+  const ab = new Map([...el.querySelectorAll('details')].map((d, i) => [kd(d, i), d.open]));
   const act = document.activeElement, ak = act && el.contains(act) ? clave(act, ctl(el).indexOf(act)) : null, pos = act && act.selectionStart != null ? act.selectionStart : null;
   el.innerHTML = h; el.dataset.h = h;
   ctl(el).forEach((x, i) => { const k = clave(x, i); if (guardados.has(k) && !x.hasAttribute('data-dep')) { /* data-dep: su texto ya viene en el HTML (borrador o lo guardado), no se pisa */ if (x.type === 'checkbox' || x.type === 'radio') x.checked = guardados.get(k); else if (x.value !== guardados.get(k)) x.value = guardados.get(k); } });
-  el.querySelectorAll('details').forEach((d, i) => { if (ab[i]) d.open = true; });
+  el.querySelectorAll('details').forEach((d, i) => { if (ab.has(kd(d, i))) d.open = ab.get(kd(d, i)); });
   if (ak) { const x = ctl(el).find((y, i) => clave(y, i) === ak); if (x) { x.focus(); try { if (pos != null) x.setSelectionRange(pos, pos); } catch (e) { } } }
 }
 function pintarNav() {
@@ -1446,7 +1447,7 @@ function escaleraHtml() {
     + '<span class="etq ' + (e.encendida ? 'e-Enviado' : 'e-Detenido') + '">' + (e.encendida ? 'imprime' : 'apagada') + '</span></label>';
   return '<div class="panel"><div class="fila"><b class="crece" style="font:800 20px var(--titulo);text-transform:uppercase">Escalera de arranque</b><span class="etq ' + (on ? 'e-Enviado' : 'e-Pendiente') + '">' + (on ? on + ' de ' + ests.length + ' prendidas' : 'Escalón 1') + '</span></div>'
     + '<div class="chico" style="margin:6px 0">' + (on ? 'Las estaciones prendidas imprimen las comandas <b>nuevas</b> (las que ya llegaron no se vuelven a imprimir).' : '<b>Escalón 1:</b> la mesera sigue llevando su comanda en papel y además la captura en el celular. Aquí solo llega y tú imprimes la <b>cuenta</b> de la mesa en la pestaña «Cuentas». Ninguna estación imprime comandas todavía.') + '</div>'
-    + '<details' + (on ? '' : ' open') + '><summary>Prender estaciones, una por una</summary><div class="chico suave" style="margin:6px 0">Prende una cuando esa estación ya vaya a trabajar con el ticket. Si solo hay una impresora, todo lo que prendas sale en ella; con varias, cada estación sale en la impresora que marques en <b>Impresión</b>.</div>' + ests.map(fila).join('') + '</details></div>';
+    + '<details data-k="escalera"' + (on ? '' : ' open') + '><summary>Prender estaciones, una por una</summary><div class="chico suave" style="margin:6px 0">Prende una cuando esa estación ya vaya a trabajar con el ticket. Si solo hay una impresora, todo lo que prendas sale en ella; con varias, cada estación sale en la impresora que marques en <b>Impresión</b>.</div>' + ests.map(fila).join('') + '</details></div>';
 }
 
 /* ---------- Tablero: comandas de hoy agrupadas por mesera, con lo que lleva vendido cada una ---------- */
@@ -1462,6 +1463,8 @@ function itemsCmdHtml(p) {
     + ((it.mods && it.mods.length) || it.nota ? '<div class="chico suave">' + esc(lista(it.mods).concat(it.nota ? [it.nota] : []).join(' · ')) + '</div>' : '') + '</span></div>').join('')
     + (p.nota ? '<div class="chico" style="margin-top:4px"><b>Nota:</b> ' + esc(p.nota) + '</div>' : '') + '</div>';
 }
+// Pendiente en cocina. El pedido en línea llega ya pagado: se queda a la vista hasta que se marque «Lista».
+const porPreparar = p => p.estado !== 'Cancelado' && !p.lista && (!p.cobro || p.origen === 'linea');
 function tableroMeseras(hoyP) {
   const grupos = new Map();
   const grupo = (id, nombre) => { const k = String(id); if (!grupos.has(k)) grupos.set(k, { id: k, nombre, peds: [], total: 0, comandas: 0, porCobrar: 0 }); return grupos.get(k); };
@@ -1473,23 +1476,23 @@ function tableroMeseras(hoyP) {
   }
   const gs = [...grupos.values()].sort((a, b) => (a.id === 'linea') - (b.id === 'linea') || b.total - a.total || a.nombre.localeCompare(b.nombre, 'es'));
   const totalDia = gs.reduce((s, g) => s + g.total, 0), cmdDia = gs.reduce((s, g) => s + g.comandas, 0);
-  const abiertas = hoyP.filter(p => ['Nueva', 'Recibida'].includes(estadoPedido(p))).length;
-  let h = '<div class="tit-sec"><h2>Comandas por mesera</h2><span class="chico">' + abiertas + ' por preparar · ' + hoyP.length + ' hoy</span></div>';
+  const abiertas = hoyP.filter(porPreparar).length;
+  let h = '<div class="tit-sec"><h2>Comandas por mesera</h2><span class="chico">' + abiertas + ' por preparar · ' + cmdDia + ' hoy</span></div>';
   if (!gs.length) return h + '<div class="panel"><p class="suave" style="margin:0">Todavía no llega ninguna comanda hoy. Cuando una mesera mande su primera comanda, aquí aparece su columna.</p></div>';
   h += '<div class="vm-tiras"><div class="vm-tira total"><div class="n">Vendido hoy</div><div class="v">' + pesos(totalDia) + '</div><div class="chico" style="color:#c6cdd8">' + cmdDia + ' comanda' + (cmdDia === 1 ? '' : 's') + '</div></div>'
     + gs.map(g => '<div class="vm-tira" style="--c:' + colorMesera(g.id) + '"><div class="n">' + esc(g.nombre) + '</div><div class="v">' + pesos(g.total) + '</div><div class="chico suave">' + g.comandas + ' comanda' + (g.comandas === 1 ? '' : 's') + (g.porCobrar ? ' · por cobrar ' + pesos(g.porCobrar) : g.comandas ? ' · todo cobrado' : '') + '</div></div>').join('') + '</div>';
   h += '<div class="tablero">' + gs.map(g => {
     const c = colorMesera(g.id), mz = MESERAS.find(m => String(m.id) === g.id);
-    const vivas = g.peds.filter(p => ['Nueva', 'Recibida'].includes(estadoPedido(p))).sort((a, b) => a.hora.localeCompare(b.hora));
+    const vivas = g.peds.filter(porPreparar).sort((a, b) => a.hora.localeCompare(b.hora));
     const hechas = g.peds.filter(p => !vivas.includes(p));
     return '<div class="col-m" style="--c:' + c + '"><div class="cab-m">' + (mz ? '<span class="punto-g' + (mz.conectada ? ' on' : '') + '"></span>' : '') + '<span class="nm">' + esc(g.nombre) + '</span><span class="tt">' + pesos(g.total) + '</span></div><div class="cuerpo-m">'
       + (vivas.length ? vivas.map(p => {
-        const est = estadoPedido(p);
+        const est = p.cobro ? (p.impresaSrv ? 'Recibida' : 'Nueva') : estadoPedido(p);
         return '<div class="cmd' + (est === 'Nueva' ? ' nueva' : '') + '"><div class="top"><span class="mesa">' + (p.origen === 'linea' ? 'En línea' : 'Mesa ' + esc(p.mesa)) + '</span><span class="tot">' + pesos(p.total) + '</span></div><div class="fol">#' + esc(p.folio.slice(-4)) + ' · ' + esc(hhmm(p.hora)) + ' · ' + esc(hace(Date.parse(p.hora)).toLowerCase()) + '</div>'
           + itemsCmdHtml(p)
-          + '<div class="acc"><span class="etq e-' + est + '">' + est + '</span>' + chipImpresion(p) + '<button class="b mini bien" data-lista="' + esc(p.id) + '">✔ Lista</button></div></div>';
+          + '<div class="acc"><span class="etq e-' + est + '">' + est + '</span>' + (p.cobro ? '<span class="etq e-Cobrada">Pagado</span>' : '') + chipImpresion(p) + '<button class="b mini bien" data-lista="' + esc(p.id) + '">✔ Lista</button></div></div>';
       }).join('') : '<div class="vacio-m">' + (g.peds.length ? 'Nada pendiente.' : 'Conectada, sin comandas todavía.') + '</div>')
-      + (hechas.length ? '<details class="hechas"><summary>Listas y cobradas (' + hechas.length + ')</summary>' + hechas.slice().reverse().map(p => { const est = estadoPedido(p); return '<div class="hecha"><b>#' + esc(p.folio.slice(-4)) + '</b><span class="crece">' + (p.origen === 'linea' ? 'En línea' : 'Mesa ' + esc(p.mesa)) + ' · ' + esc(hhmm(p.hora)) + '</span><b>' + pesos(p.total) + '</b><span class="etq e-' + est + '">' + est + '</span></div>'; }).join('') + '</details>' : '')
+      + (hechas.length ? '<details class="hechas" data-k="h:' + esc(g.id) + '"><summary>Listas y cobradas (' + hechas.filter(p => p.estado !== 'Cancelado').length + ')' + (hechas.some(p => p.estado === 'Cancelado') ? ' · canceladas (' + hechas.filter(p => p.estado === 'Cancelado').length + ')' : '') + '</summary>' + hechas.slice().reverse().map(p => { const est = estadoPedido(p); return '<div class="hecha"><b>#' + esc(p.folio.slice(-4)) + '</b><span class="crece">' + (p.origen === 'linea' ? 'En línea' : 'Mesa ' + esc(p.mesa)) + ' · ' + esc(hhmm(p.hora)) + '</span><b>' + pesos(p.total) + '</b><span class="etq e-' + est + '">' + est + '</span></div>'; }).join('') + '</details>' : '')
       + '</div></div>';
   }).join('') + '</div>';
   return h;
@@ -1705,7 +1708,7 @@ function pintarReglas() {
       + '<label class="cks" style="margin:4px 0"><input type="checkbox" data-rencendida="' + esc(e.id) + '"' + (e.encendida ? ' checked' : '') + '> En servicio (si se apaga, sus tickets quedan detenidos)</label>'
       + '<label class="et">Recibe todo de la categoría</label><div class="cks">' + CFG.categorias.map(k => '<label><input type="checkbox" data-rcat="' + esc(e.id) + '" value="' + esc(k) + '"' + (e.recibeCategorias.includes(k) ? ' checked' : '') + '> ' + esc(k) + '</label>').join('') + '</div>'
       + '<details><summary>Platillos sueltos (' + e.recibeProductos.length + ')</summary><div class="cks">' + CFG.productos.map(p => '<label><input type="checkbox" data-rprod="' + esc(e.id) + '" value="' + esc(p.id) + '"' + (e.recibeProductos.includes(p.id) ? ' checked' : '') + '> ' + esc(p.nombre) + '</label>').join('') + '</div></details></div>').join('') + '</div>'
-    + '<h2>Pie de la cuenta</h2><div class="panel"><label class="et" for="inPie">Texto al pie de la cuenta (opcional)</label><input type="text" id="inPie" maxlength="120" value="' + esc(CFG.pieCuenta) + '" placeholder="Por ejemplo: Gracias por su visita"><label class="et" for="inQr" style="margin-top:10px">Código QR de la página de pedidos (sale al final de cada cuenta)</label><input type="url" id="inQr" maxlength="100" value="' + esc(CFG.qrPedidos) + '" placeholder="https://… dirección de su página de pedidos"><div class="chico suave">Déjelo vacío para no imprimir QR. Hasta 100 caracteres.' + (CFG.qrPedidos ? '</div><div style="margin-top:6px">' + QR.svg(CFG.qrPedidos, 120) : '') + '</div><p class="chico suave" style="margin-bottom:0">Las meseras y sus equipos (Burrero 1 o 2) se manejan en el <b>Panel</b>. Las mesas y la carta vienen del archivo de configuración del negocio.</p></div>'
+    + '<h2>Pie de la cuenta</h2><div class="panel"><label class="et" for="inPie">Texto al pie de la cuenta (opcional)</label><input type="text" id="inPie" maxlength="120" value="' + esc(CFG.pieCuenta) + '" placeholder="Por ejemplo: Gracias por su visita"><label class="et" for="inQr" style="margin-top:10px">Código QR de la página de pedidos (sale al final de cada cuenta)</label><input type="url" id="inQr" maxlength="300" value="' + esc(CFG.qrPedidos) + '" placeholder="https://… dirección de su página de pedidos"><div class="chico suave">Déjelo vacío para no imprimir QR. Para que salga el código, hasta unos 100 caracteres.' + (!CFG.qrPedidos ? '' : QR.matriz(CFG.qrPedidos) ? '</div><div style="margin-top:6px">' + QR.svg(CFG.qrPedidos, 120) : '</div><div class="aviso info chico">Esta dirección es demasiado larga para un QR: la cuenta imprimirá la dirección escrita.') + '</div><p class="chico suave" style="margin-bottom:0">Las meseras y sus equipos (Burrero 1 o 2) se manejan en el <b>Panel</b>. Las mesas y la carta vienen del archivo de configuración del negocio.</p></div>'
     + '<div class="fila"><button class="b mal" data-restablecer="1">Restablecer a los valores de Los Metates</button></div>'
     + '<h2>Carta</h2><div class="panel"><p class="chico suave" style="margin-top:0">' + esc(CFG.carta.fuente) + '. ' + esc(CFG.carta.nota) + ' Los precios no se editan aquí; vienen de la carta.</p></div>';
   $('v-reglas').innerHTML = h;
@@ -1863,7 +1866,7 @@ document.addEventListener('change', async ev => {
   if (d.rcat) { const e = est(d.rcat); e.recibeCategorias = t.checked ? [...new Set(e.recibeCategorias.concat([t.value]))] : e.recibeCategorias.filter(x => x !== t.value); guardarCfg(); pintarReglas(); return; }
   if (d.rprod) { const e = est(d.rprod); e.recibeProductos = t.checked ? [...new Set(e.recibeProductos.concat([t.value]))] : e.recibeProductos.filter(x => x !== t.value); guardarCfg(); const ab = [...document.querySelectorAll('#v-reglas details')].map(x => x.open); pintarReglas(); document.querySelectorAll('#v-reglas details').forEach((x, i) => { x.open = ab[i]; }); return; }
   if (t.id === 'inPie') { CFG.pieCuenta = t.value.trim(); guardarCfg(); return; }
-  if (t.id === 'inQr') { const u = t.value.trim(); if (u && !/^https?:\/\/\S+$/.test(u)) { aviso('La dirección debe empezar con https://', 'mal'); return; } CFG.qrPedidos = u; guardarCfg(); aviso(u ? 'Listo: la cuenta imprimirá el QR de la página de pedidos.' : 'La cuenta ya no imprime QR.', 'ok'); if (typeof pintarReglas === 'function') pintarReglas(); return; }
+  if (t.id === 'inQr') { const u = t.value.trim(); if (u && !/^https?:\/\/\S+$/.test(u)) { aviso('La dirección debe empezar con https://', 'mal'); return; } CFG.qrPedidos = u; guardarCfg(); aviso(!u ? 'La cuenta ya no imprime QR.' : QR.matriz(u) ? 'Listo: la cuenta imprimirá el QR de la página de pedidos.' : 'Guardada, pero es muy larga para un QR: la cuenta imprimirá la dirección escrita.', u && !QR.matriz(u) ? 'info' : 'ok'); if (typeof pintarReglas === 'function') pintarReglas(); return; }
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { if (ev.target.id === 'eClave') entrarDuena(); else if (ev.target.id === 'cClave2') crearDuena(); } });
 
