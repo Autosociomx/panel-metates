@@ -340,15 +340,15 @@ function armarCfg(saved) {
   const c = clone(BASE);
   c.estaciones.forEach(e => { e.recibeCategorias = lista(e.recibeCategorias); e.recibeProductos = lista(e.recibeProductos); e.notas = e.notas || {}; e.encendida = e.encendida !== false; });
   c.pieCuenta = c.pieCuenta || '';
-  c.qrPedidos = c.qrPedidos || '';
+  c.qrPedidos = c.qrPedidos || 'https://autosociomx.github.io/taqueria-los-metates/';
   if (saved) {
     for (const s of lista(saved.estaciones)) { const e = c.estaciones.find(x => x.id === s.id); if (e) { if (s.nombre) e.nombre = s.nombre; e.encendida = s.encendida !== false; e.recibeCategorias = lista(s.recibeCategorias); e.recibeProductos = lista(s.recibeProductos); } }
     if (typeof saved.pieCuenta === 'string') c.pieCuenta = saved.pieCuenta;
-    if (typeof saved.qrPedidos === 'string') c.qrPedidos = saved.qrPedidos;
+    if (typeof saved.qrPedidos === 'string' && (saved.qrPedidos || saved.qrV)) c.qrPedidos = saved.qrPedidos;   // un vacío guardado antes de qrV no apaga el QR
   }
   return c;
 }
-function guardarCfg() { guardar(LSK.cfg, { estaciones: CFG.estaciones.map(e => ({ id: e.id, nombre: e.nombre, encendida: e.encendida, recibeCategorias: e.recibeCategorias, recibeProductos: e.recibeProductos })), pieCuenta: CFG.pieCuenta, qrPedidos: CFG.qrPedidos }); }
+function guardarCfg() { guardar(LSK.cfg, { estaciones: CFG.estaciones.map(e => ({ id: e.id, nombre: e.nombre, encendida: e.encendida, recibeCategorias: e.recibeCategorias, recibeProductos: e.recibeProductos })), pieCuenta: CFG.pieCuenta, qrPedidos: CFG.qrPedidos, qrV: 1 }); }
 const defMetodo = () => navigator.bluetooth ? 'ble' : ('serial' in navigator ? 'serial' : 'ventana');
 let CFG = armarCfg(leer(LSK.cfg, null));
 let PEDIDOS = leer(LSK.ped, []);
