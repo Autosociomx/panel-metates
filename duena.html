@@ -781,8 +781,22 @@ function pedidoDePrueba() {
 /* =====================================================================
    Cuentas por mesa, cobro, cancelación (la dueña manda; el servidor lo guarda y la mesera lo ve)
    ===================================================================== */
-const pedidosAbiertos = mesa => PEDIDOS.filter(p => p.mesa === mesa && p.estado !== 'Cancelado' && !p.cobro);
-const mesasAbiertas = () => [...new Set(PEDIDOS.filter(p => p.estado !== 'Cancelado' && !p.cobro).map(p => p.mesa))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+/* EN VIVO solo se ve lo de hoy (y, si se tocó «Reiniciar todo», lo que llegó después). Nada se borra: lo demás queda en Historial por fecha. */
+const enVivo = p => String(p.hora).startsWith(hoyStr()) && (!PREF.corte || p.hora > PREF.corte);
+const cuentasAtrasadas = () => PEDIDOS.filter(p => !p.prueba && !enVivo(p) && p.estado !== 'Cancelado' && !p.cobro);
+function reiniciarTodo() {
+  const ab = PEDIDOS.filter(p => enVivo(p) && !p.prueba && p.estado !== 'Cancelado' && !p.cobro), tot = ab.reduce((s, p) => s + p.total, 0);
+  if (!confirm('¿Reiniciar todo?\n\nEl tablero, las cuentas, los cobros y las ventas de HOY empiezan de cero en esta computadora.\nNo se borra nada: todo queda en Historial, por fecha.' + (ab.length ? '\n\n⚠ Hay ' + ab.length + ' comanda(s) SIN COBRAR por ' + monto2(tot) + '. También salen de la pantalla (podrás cobrarlas desde Historial).' : ''))) return;
+  PREF.corte = iso(); guardarPref(); SIN_CUENTA.clear(); aviso('Pantallas en cero. Lo anterior está en Historial.', 'ok'); refrescar();
+}
+function cobrarPedido(id, metodo) {   // cobra una sola comanda atrasada desde Historial
+  const p = pedidoId(id); if (!p || p.cobro || p.estado === 'Cancelado') return;
+  if (!confirm('¿Registrar ' + p.folio + ' (mesa ' + p.mesa + ', ' + monto2(p.total) + ') como cobrada con ' + metodo.toLowerCase() + '?')) return;
+  p.cobro = { metodo, monto: p.total, hora: iso(), ts: new Date().toISOString(), mesa: p.mesa }; if (!p.lista) p.lista = p.cobro.hora;
+  if (!p.prueba) acc(p.id, 'cobrar', p.cobro); guardarDatos(); refrescar();
+}
+const pedidosAbiertos = mesa => PEDIDOS.filter(p => p.mesa === mesa && enVivo(p) && p.estado !== 'Cancelado' && !p.cobro);
+const mesasAbiertas = () => [...new Set(PEDIDOS.filter(p => enVivo(p) && p.estado !== 'Cancelado' && !p.cobro).map(p => p.mesa))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
 function cuentaMesa(mesa) {
   const peds = pedidosAbiertos(mesa), folios = [], meseras = [], todos = [];
   let total = 0, prueba = false, desde = '', pedida = '';
@@ -1537,14 +1551,15 @@ function pintarPanel() {
         + '<div class="fila"><button class="b bien crece" data-linea-ok="' + esc(l.id) + '">✔ Llegó la transferencia · imprimir</button><button class="b mal" data-linea-no="' + esc(l.id) + '">Rechazar</button></div></div>';
     }).join('');
   }
-  const viejas = PEDIDOS.filter(p => p.sinImprimir && !p.tickets.length && p.estado !== 'Cancelado' && !p.impresaSrv);
+  const viejas = PEDIDOS.filter(p => enVivo(p) && p.sinImprimir && !p.tickets.length && p.estado !== 'Cancelado' && !p.impresaSrv);
   if (viejas.length) h += '<div class="alertas">' + viejas.map(p => '<div class="aviso mal">La comanda <b>' + esc(p.folio) + '</b> (mesa ' + esc(p.mesa) + ', ' + esc(hace(Date.parse(p.hora))) + ') nunca salió impresa. <button class="b mini" data-generar="' + esc(p.id) + '">Imprimir ahora</button></div>').join('') + '</div>';
-  const hoyP = PEDIDOS.filter(p => !p.prueba && p.hora.startsWith(hoyStr())).slice().reverse();
+  const hoyP = PEDIDOS.filter(p => !p.prueba && enVivo(p)).slice().reverse();
   const sinEst = [...new Set(hoyP.filter(p => p.estado !== 'Cancelado').flatMap(p => lista(p.alertas).filter(esSinEstacion).map(a => a.replace(/ no tiene estación.*$/, ''))))];
   if (sinEst.length && cocinaPrendida()) h += '<div class="alertas"><div class="aviso info">⚠ <b>Sin estación:</b> ' + esc(sinEst.join(', ')) + '. Solo salen en la cuenta de Caja; ningún ticket de cocina los lleva. Asigna cada categoría a su estación en <button class="b mini" data-ver="reglas">⚙️ Reglas</button></div></div>';
   const conAlerta = hoyP.filter(p => alertasPropias(p).length && p.estado !== 'Cancelado').slice(0, 4);
   if (conAlerta.length) h += '<div class="alertas">' + conAlerta.map(p => '<div class="aviso info">⚠ <b>' + esc(p.folio) + '</b> (mesa ' + esc(p.mesa) + '): ' + esc(alertasPropias(p).join(' · ')) + '</div>').join('') + '</div>';
   h += tableroMeseras(hoyP);
+  h += '<div class="fila" style="justify-content:flex-end;margin:6px 0"><span class="chico suave">Solo se ve lo de hoy. Lo anterior está en Historial.</span><button class="b mini" data-reiniciar="1">🧹 Reiniciar todo</button></div>';
   h += '<div class="tit-sec"><h2>Impresión</h2></div>';
   h += '<div class="panel"><div class="fila"><b class="crece" style="font:800 20px var(--titulo);text-transform:uppercase">' + (ids.length > 1 ? 'Impresoras' : 'Impresora') + '</b><span class="etq ' + (imp.length ? 'e-Enviado' : 'e-Detenido') + '">' + (ids.length > 1 ? (imp.length ? imp.length + ' de ' + ids.length + ' conectadas' : 'sin conectar') : (imp.length ? esc(imp.map(s => BLE[s].nombre).join(' + ')) + ' conectada' : 'sin conectar')) + '</span></div>'
     + (ids.length > 1 ? ids.map(s => '<div class="chico" style="margin-top:4px"><b>' + esc(impNombre(s)) + '</b>: ' + (BLE[s] ? '🟢 ' + esc(BLE[s].nombre) : '🔴 sin conectar') + ' · <span class="suave">' + (estsDe(s).length ? esc(estsDe(s).join(', ')) : 'sin estaciones') + '</span></div>').join('') : '')
@@ -1579,7 +1594,7 @@ function pintarPanel() {
 
 /* ---------- Cuentas por mesa ---------- */
 function resumenHoy() {
-  const h = hoyStr(), peds = PEDIDOS.filter(p => !p.prueba && p.hora.startsWith(h) && p.estado !== 'Cancelado');
+  const peds = PEDIDOS.filter(p => !p.prueba && enVivo(p) && p.estado !== 'Cancelado');
   const c = { Efectivo: 0, Tarjeta: 0, Transferencia: 0, total: 0, porCobrar: 0, comandas: peds.length };
   for (const p of peds) { if (p.cobro) { c[p.cobro.metodo] = (c[p.cobro.metodo] || 0) + p.cobro.monto; c.total += p.cobro.monto; } else c.porCobrar += p.total; }
   return c;
@@ -1628,7 +1643,7 @@ function cambiosTodos() { document.querySelectorAll('[data-recibido]').forEach(x
 let ventasPeriodo = 'hoy';
 function ventasDe(per) {
   const dia = per === 'ayer' ? iso(new Date(Date.now() - 864e5)).slice(0, 10) : hoyStr();
-  const todas = PEDIDOS.filter(p => !p.prueba && (per === 'todo' || String(p.hora).slice(0, 10) === dia)), peds = todas.filter(p => p.estado !== 'Cancelado');
+  const todas = PEDIDOS.filter(p => !p.prueba && (per === 'todo' || (per === 'hoy' ? enVivo(p) : String(p.hora).slice(0, 10) === dia))), peds = todas.filter(p => p.estado !== 'Cancelado');
   const v = { per, dia, canceladas: todas.length - peds.length, comandas: peds.length, total: 0, piezas: 0, porCobrar: 0, cobrado: { Efectivo: 0, Tarjeta: 0, Transferencia: 0, total: 0 } };
   const prod = new Map(), cat = new Map(), mes = new Map(), hor = new Map();
   for (const p of peds) {
@@ -1679,9 +1694,15 @@ function pintarVentas() {
 
 /* ---------- Historial ---------- */
 let abiertos = new Set();
+let diaHist = '';   // '' = hoy
 function pintarHistorial() {
-  const peds = PEDIDOS.slice().reverse().slice(0, 60);
-  let h = peds.length ? peds.map(p => {
+  const dia = diaHist || hoyStr(), peds = PEDIDOS.filter(p => String(p.hora).slice(0, 10) === dia).slice().reverse();
+  const vale = peds.filter(p => !p.prueba && p.estado !== 'Cancelado'), suma = m => vale.filter(p => p.cobro && (!m || p.cobro.metodo === m)).reduce((s, p) => s + p.cobro.monto, 0);
+  const pend = vale.filter(p => !p.cobro).reduce((s, p) => s + p.total, 0), atras = cuentasAtrasadas();
+  let h = '<div class="panel"><div class="fila"><label class="et" for="inDia" style="margin:0">Ver el día</label><input type="date" id="inDia" data-dep="1" value="' + dia + '" max="' + hoyStr() + '" style="width:auto"><button class="b mini" data-dia-hoy="1">Hoy</button></div>'
+    + '<div class="chico" style="margin-top:8px"><b>' + vale.length + '</b> comanda' + (vale.length === 1 ? '' : 's') + ' · Efectivo ' + monto2(suma('Efectivo')) + ' · Tarjeta ' + monto2(suma('Tarjeta')) + ' · Transferencia ' + monto2(suma('Transferencia')) + ' · <b>Cobrado ' + monto2(suma()) + '</b> · Sin cobrar ' + monto2(pend) + '</div>'
+    + (atras.length ? '<div class="chico suave" style="margin-top:6px">Sin cobrar fuera de la pantalla: ' + [...new Set(atras.map(p => String(p.hora).slice(0, 10)))].sort().reverse().map(d => '<button class="b mini" data-dia="' + d + '">' + d.split('-').reverse().join('/') + '</button>').join(' ') + '</div>' : '') + '</div>';
+  h += peds.length ? peds.map(p => {
     const ab = abiertos.has(p.id), est = estadoPedido(p);
     let x = '<div class="panel"><div class="fila" data-ped="' + esc(p.id) + '" style="cursor:pointer"><b style="font:800 20px var(--titulo)">' + esc(p.folio) + '</b>' + (p.prueba ? '<span class="etq">Prueba</span>' : '') + (p.origen === 'linea' ? '<span class="etq e-Recibida">En línea</span>' : '') + '<span class="crece chico suave">Mesa ' + esc(p.mesa) + ' · ' + esc(p.mesera) + ' · ' + pesos(p.total) + '</span>' + chipImpresion(p) + '<span class="etq e-' + est + '">' + est + '</span><span class="chico suave">' + esc(hace(Date.parse(p.hora))) + '</span></div>';
     if (ab) {
@@ -1691,10 +1712,11 @@ function pintarHistorial() {
       x += p.tickets.map(id => { const t = ticket(id); if (!t) return ''; const e = estacion(t.destino), abT = abiertos.has('t:' + id);
         return '<div style="margin-top:8px"><div class="fila"><b>' + esc(e ? e.nombre : t.destino) + '</b> N.º ' + t.n + ' <span class="etq e-' + t.estado + '">' + t.estado + '</span>' + (t.metodo ? '<span class="chico suave">' + esc(t.metodo) + ' ' + esc(horaDe(t.enviadoEn)) + '</span>' : '') + '<span class="crece"></span><button class="b mini" data-vt="' + id + '">' + (abT ? 'Ocultar' : 'Ver') + '</button><button class="b mini" data-imp-tk="' + id + '">' + (t.estado === 'Enviado' ? 'Reimprimir' : 'Imprimir') + '</button></div>' + (abT ? '<pre class="ticket">' + esc(textoVista(renglonesDe(t))) + '</pre>' : '') + '</div>'; }).join('');
       if (!p.tickets.length && !p.prueba) x += '<div class="fila" style="margin-top:8px"><span class="chico suave crece">' + (p.impresaSrv ? 'Esta comanda se imprimió desde otro aparato o antes de abrir esta página.' : 'Esta comanda no tiene tickets.') + '</span><button class="b mini" data-generar="' + esc(p.id) + '">Generar e imprimir tickets</button></div>';
+      if (!p.cobro && p.estado !== 'Cancelado' && !enVivo(p)) x += '<div class="fila" style="margin-top:8px"><span class="chico">Cobrar:</span>' + ['Efectivo', 'Tarjeta', 'Transferencia'].map(m => '<button class="b mini" data-cobrar-ped="' + esc(p.id) + '" data-met="' + m + '">' + m + '</button>').join('') + '</div>';
       x += '<div class="fila" style="margin-top:10px">' + (p.estado !== 'Cancelado' && !p.lista ? '<button class="b mini" data-lista="' + esc(p.id) + '">✔ Marcar lista</button>' : '') + (p.estado !== 'Cancelado' && !p.cobro ? '<button class="b mini mal" data-cancelar="' + esc(p.id) + '">Cancelar comanda</button>' : '') + (p.cobro ? '<span class="chico">Cobrada con ' + esc(String(p.cobro.metodo).toLowerCase()) + ' a las ' + esc(horaDe(p.cobro.hora)) + (p.cobro.referencia ? ' · ref. ' + esc(p.cobro.referencia) : '') + '</span><button class="b mini" data-quitar-cobro="' + esc(p.id) + '">Quitar cobro</button>' : '') + '</div>';
     }
     return x + '</div>';
-  }).join('') : '<div class="panel"><p class="suave" style="margin:0">Todavía no hay comandas en este aparato.</p></div>';
+  }).join('') : '<div class="panel"><p class="suave" style="margin:0">No hay comandas ese día.</p></div>';
   pon('v-historial', h + '<div id="msgHist"></div>');
 }
 
@@ -1814,6 +1836,10 @@ document.addEventListener('click', async ev => {
     aviso('Mesa ' + mesa + ' cobrada: ' + monto2(r.total) + ' con ' + met.toLowerCase() + (r.recibido != null ? '. Recibido: ' + monto2(r.recibido) : '') + (r.cambio != null ? '. Cambio: ' + monto2(r.cambio) : '') + '.', 'ok'); refrescar(); return;
   }
   /* Historial */
+  if (d.diaHoy) { diaHist = ''; pintarHistorial(); return; }
+  if (d.dia) { diaHist = d.dia; pintarHistorial(); return; }
+  if (d.cobrarPed) { cobrarPedido(d.cobrarPed, d.met); return; }
+  if (d.reiniciar) { reiniciarTodo(); return; }
   if (d.vt) { const k = 't:' + d.vt; abiertos.has(k) ? abiertos.delete(k) : abiertos.add(k); pintarHistorial(); return; }
   if (d.impTk) {
     const t0 = ticket(d.impTk); if (!t0) return;
@@ -1868,6 +1894,7 @@ document.addEventListener('change', async ev => {
   const t = ev.target, d = t.dataset;
   if (d.metodoPago !== undefined) { cambioTexto(d.metodoPago); return; }
   if (d.meq) { try { const r = await rpc('mt_duena_mesera', { t: SES.token, id: d.meq, equipo: +t.value }); if (r.ok) { const m = MESERAS.find(x => x.id === d.meq); if (m) m.equipo = +t.value; aviso('Equipo cambiado: sus próximas comandas salen en ese burrero.', 'ok'); } else aviso(r.msg, 'mal'); } catch (e) { aviso(textoRed(e), 'mal'); } return; }
+  if (t.id === 'inDia') { diaHist = t.value && t.value !== hoyStr() ? t.value : ''; pintarHistorial(); return; }
   if (t.id === 'selMetodo') { PREF.metodo = t.value; guardarPref(); pintarCabecera(); return; }
   if (t.id === 'ckAuto') { PREF.auto = t.checked; guardarPref(); return; }
   if (t.id === 'ckSonido') { PREF.sonido = t.checked; guardarPref(); if (t.checked) { audioInit(); beep(1); } return; }
