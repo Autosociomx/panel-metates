@@ -227,6 +227,7 @@ const r2 = n => Math.round(n * 100) / 100;
 const p2 = n => String(n).padStart(2, '0');
 const iso = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
 const hoyStr = () => iso().slice(0, 10);
+const VER_PANEL = 'T4';   // sale al pie de la cuenta impresa: así el papel dice qué versión la imprimió. Subirla en cada publicación.
 const aLocal = s => !s ? '' : (/(Z|[+-]\d\d(:?\d\d)?)$/.test(String(s)) ? iso(new Date(s)) : String(s));   // "2026-12-14T21:03:44+00:00" → hora de este aparato
 const horaDe = s => (String(s || '').match(/T(\d\d:\d\d)/) || [])[1] || '';
 const pesos = n => '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -871,6 +872,7 @@ function crearCuenta(mesa, porPers) {
     if (!QR.matriz(CFG.qrPedidos)) c.push(R('Véalo en su celular:', 'c'));
     c.push(RQR(CFG.qrPedidos));
   }
+  c.push(R('panel ' + VER_PANEL, 'c'));
   const marcas = cta.prueba ? ['INCLUYE PEDIDOS DE PRUEBA'] : [];
   const ped = { folio: 'CUENTA-M' + mesa.replace(/[^A-Za-z0-9]/g, '') + '-' + iso().slice(11).replace(/:/g, ''), mesa, mesera: cta.meseras.join(', ') };
   const tk = nuevoTicket(caja.id, caja.id, ped, c, marcas, 'cuenta'); tk.modo = modo; tk.total = cta.total;   // lo que decía la cuenta impresa
@@ -1244,6 +1246,7 @@ function pintarImpresion() {
   h += '<div class="panel"><h3 style="margin-top:0">4. Datos de este aparato</h3><div class="fila"><button class="b" data-respaldo="1">Copiar respaldo (JSON)</button><button class="b mal" data-borrar="1">Borrar las comandas de prueba</button></div><p class="chico suave" style="margin-bottom:0">Las comandas reales viven en el servidor: aquí solo se guarda qué ticket salió en esta laptop.</p></div>';
   h += '<div class="panel" id="panelPromo"><h3 style="margin-top:0">5. Promoción del ticket</h3><p class="chico suave" style="margin-top:0">Sale en la cuenta del cliente, junto al QR chico. Cámbiala cuando quieras: la siguiente cuenta que imprimas ya la trae. Si la dejas vacía, sale solo el QR.</p>'
     + '<textarea id="txPromo" maxlength="160" rows="3" style="width:100%" placeholder="Por ejemplo: Muestre este ticket y llévese un refresco en su próxima visita">' + esc(CFG.promo) + '</textarea><button class="b prim" style="margin-top:6px" data-promo-ok="1">Guardar promoción</button></div>';
+  h += '<p class="chico suave">Versión del panel: <b>' + VER_PANEL + '</b></p>';
   h += '<div class="panel" id="panelGuia"><h3 style="margin-top:0">6. Asistente guía</h3><div id="guia"></div></div>';
   $('v-impresion').innerHTML = h; pintarGuia(); bleEstadoUI();
 }
@@ -2020,6 +2023,19 @@ if (LIBRE) $('bSalir').classList.add('oculto');   // sin cuentas no hay "salir"
 if (!CONFIG_OK) mostrarLogin('lgConfig'); else if (SES) { mostrarApp(); sincronizar(); } else decidirLogin();
 }
 
+/* ¿Está abierta una versión vieja? Se pregunta al servidor (sin copias guardadas) al abrir, al volver a la pestaña y cada 5 min. */
+if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+async function revisarVersion() {
+  try {
+    const t = await (await fetch(location.pathname + '?revisar=' + Date.now(), { cache: 'no-store' })).text(), m = t.match(/const VER_PANEL = '([^']+)'/);
+    if (!m || m[1] === VER_PANEL || document.getElementById('avisoVersion')) return;
+    const b = document.createElement('button'); b.id = 'avisoVersion'; b.textContent = '⚠ Hay una versión nueva del panel (' + m[1] + '). Toca aquí para actualizar.';
+    b.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:999;padding:14px;border:0;border-radius:12px;background:#b3261e;color:#fff;font:800 16px system-ui;cursor:pointer';
+    b.onclick = () => location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]) + location.hash);
+    document.body.appendChild(b);
+  } catch (e) { /* sin señal: se vuelve a preguntar después */ }
+}
+revisarVersion(); setInterval(revisarVersion, 300000); document.addEventListener('visibilitychange', () => { if (!document.hidden) revisarVersion(); });
 </script>
 </body>
 </html>

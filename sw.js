@@ -2,7 +2,7 @@
 // Solo guarda la «cáscara» del panel (HTML/CSS/JS/íconos) para que abra
 // rápido y se pueda instalar. NUNCA guarda respuestas de Supabase:
 // el flujo, las cuentas y el corte siempre se piden en vivo a la base.
-const CACHE = 'panel-metates-v1';
+const CACHE = 'panel-metates-v2';
 const SHELL = [
   './',
   './index.html',
@@ -34,9 +34,11 @@ self.addEventListener('fetch', (e) => {
   // Solo mismo origen y solo GET: la cáscara. Todo lo demás (Supabase,
   // CDN) va directo a la red.
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // Las páginas van SIEMPRE primero a la red, sin copias: la dueña no debe imprimir con una pantalla vieja. Sin señal, sale la copia.
+  const esPagina = e.request.mode === 'navigate' || url.pathname.endsWith('.html');
   e.respondWith(
     caches.match(e.request).then((hit) => {
-      const red = fetch(e.request)
+      const red = fetch(e.request, esPagina ? { cache: 'no-store' } : undefined)
         .then((res) => {
           if (res.ok) {
             const copia = res.clone();
@@ -44,8 +46,8 @@ self.addEventListener('fetch', (e) => {
           }
           return res;
         })
-        .catch(() => hit);
-      return hit || red;
+        .catch(() => hit || caches.match(e.request, { ignoreSearch: true }));
+      return esPagina ? red : (hit || red);
     })
   );
 });
