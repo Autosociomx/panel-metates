@@ -815,8 +815,8 @@ function cuentaMesa(mesa) {
     const g = new Map();
     for (const it of its) {
       const k = [it.pid, it.mods.join(';'), it.precio, it.nota].join('|');
-      if (!g.has(k)) g.set(k, { nombre: it.nombre, mods: it.mods, cargos: it.cargos, precio: it.precio, qty: 0, nota: it.nota });
-      g.get(k).qty += it.qty;
+      if (!g.has(k)) g.set(k, { nombre: it.nombre, mods: it.mods, cargos: it.cargos, precio: it.precio, qty: 0, nota: it.nota, para: [] });
+      const x = g.get(k); x.qty += it.qty; if (it.persona && !x.para.includes(it.persona)) x.para.push(it.persona);
     }
     return [...g.values()].map(x => Object.assign(x, { importe: r2(x.precio * x.qty) }));
   };
@@ -845,9 +845,13 @@ function crearCuenta(mesa, porPers) {
   partir('Comandas: ' + cta.folios.join(', '), ANCHO, '          ').forEach(l => c.push(R(l)));
   c.push(R(linea()));
   const lineasG = g => {
-    conPrecio(g.qty + ' x ' + g.nombre, g.importe).forEach(l => c.push(R(l)));
+    conPrecio(g.qty + ' x ' + g.nombre, g.importe).forEach(l => c.push(R(l, 'b')));
+    const det = t => partir(t, ANCHO, '     ').forEach(l => c.push(R(l)));
+    lista(g.mods).forEach(m => det('   ' + m));
+    if (g.nota) det('   Nota: ' + g.nota);
+    if (!usarPers && g.para.length) det('   Para: ' + g.para.slice().sort((a, b) => a - b).map(nomPers).join(', '));
     if (g.qty > 1) c.push(R('   ' + monto2(g.precio) + ' c/u'));
-    g.cargos.forEach(cg => c.push(R('   incluye ' + cg.nombre + ' +$' + Math.round(cg.monto))));
+    g.cargos.forEach(cg => det('   incluye ' + cg.nombre + ' +$' + Math.round(cg.monto)));
   };
   if (usarPers) {
     c.push(R('(dividida por persona)', 'c'));
