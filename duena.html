@@ -1504,6 +1504,17 @@ function tableroMeseras(hoyP) {
 }
 
 /* ---------- Panel ---------- */
+/* QR para que las meseras entren desde su celular: lleva el mismo link (con el código) que el de «Copiar link» */
+const enlaceMeseras = () => (String(MT.meseraUrl || '').trim() || location.href.split('#')[0].replace(/duena\.html.*$/, 'mesera.html').replace(/\/duena\/?$/, '/mesera').replace('/panel-metates/', '/mesera-metates/')) + (LIBRE ? '#c=' + encodeURIComponent(CODIGO) : '');
+function verQrMeseras() {
+  const sv = QR.svg(enlaceMeseras(), 640); if (!sv) { aviso('No se pudo dibujar el QR; usa «Copiar link».', 'mal'); return; }
+  const v = document.createElement('div');
+  v.id = 'qrMeseras';
+  v.style.cssText = 'position:fixed;inset:0;z-index:999;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center';
+  v.innerHTML = '<div style="font-size:26px;font-weight:800">Meseras: escaneen para entrar</div><div style="width:min(92vw,68vh)">' + sv.replace('<svg', '<svg style="width:100%;height:auto"') + '</div><div style="font-size:15px">Abran la cámara del celular, apunten al código y escriban su nombre.</div><button class="b prim" style="min-height:48px;min-width:200px">Cerrar</button>';
+  v.querySelector('button').onclick = () => v.remove();
+  document.body.appendChild(v);
+}
 function pintarPanel() {
   const ab = TURNO.abierto, con = MESERAS.filter(m => m.activa && m.conectada).length, blOk = bleSoporte();
   const ids = impIds(), imp = ids.filter(s => BLE[s]), pend = pendientesHoy();
@@ -1513,6 +1524,7 @@ function pintarPanel() {
   h += '<div class="panel oscuro"><div class="turno-card"><div class="crece"><div class="chico" style="color:#c6cdd8">Turno</div><div class="gr" style="color:' + (ab ? '#7ddc8a' : 'var(--acento)') + '">' + (ab ? 'Abierto' : 'Cerrado') + '</div><div class="chico" style="color:#c6cdd8">' + (ab && TURNO.desde ? 'Desde las ' + hhmm(TURNO.desde) + ' · ' : '') + con + ' mesera' + (con === 1 ? '' : 's') + ' conectada' + (con === 1 ? '' : 's') + '</div></div>'
     + (ab ? '<button class="b mal gigante" data-turno="cerrar">Cerrar turno</button>' : '<button class="b prim gigante" data-iniciar="1">Iniciar día</button>') + '</div>'
     + (!ab ? '<div class="chico" style="margin-top:8px;color:#c6cdd8">«Iniciar día» abre el turno para que las meseras puedan mandar comandas' + (PREF.metodo === 'ble' && !imp.length && blOk ? ' y te pide elegir la impresora.' : '.') + '</div>' : '') + '</div>';
+  if (LIBRE && CODIGO) h += '<button class="b" data-qrmeseras="1" style="width:100%;min-height:48px;margin-bottom:10px;font-weight:800">📱 Meseras: escaneen para entrar (ver QR)</button>';
   if (LINEAS.length) {
     h += '<div class="tit-sec"><h2>Pedidos en línea por confirmar</h2><span class="chico">' + LINEAS.length + '</span></div>' + LINEAS.map(l => {
       const its = lista(l.items).map(x => itemDeServidor(x, true)), suma = r2(its.reduce((s, i) => s + i.precio * i.qty, 0));
@@ -1784,6 +1796,7 @@ document.addEventListener('click', async ev => {
     let nuevo = ''; if (d.codigo === 'manual') { nuevo = prompt('Código nuevo (4 a 12 letras o números):', ''); if (!nuevo) return; }
     try { const r = await rpc('mt_duena_codigo', { t: SES.token, nuevo }); if (r.ok) { CODIGO = r.codigo_altas; aviso('Código de altas nuevo: ' + CODIGO, 'ok'); } else aviso(r.msg, 'mal'); } catch (e) { aviso(textoRed(e), 'mal'); } refrescar(); return;
   }
+  if (d.qrmeseras) { verQrMeseras(); return; }
   if (d.copiar) { try { await navigator.clipboard.writeText(d.copiar); aviso('Enlace copiado.', 'ok'); } catch (e) { aviso('No se pudo copiar; selecciónalo a mano.', 'info'); } return; }
   /* Cuentas */
   if (d.cuenta) {
