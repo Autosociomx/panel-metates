@@ -717,12 +717,17 @@ function nuevoTicket(origen, destino, ped, cuerpo, marcas, tipo) {
 /* =====================================================================
    Comandas que llegan del servidor → comanda local + tickets por estación
    ===================================================================== */
+/* REGLA DE MESA (Miguel), igual que en la mesera: en el local el plato sale solo con tortilla y carne y el cliente se sirve en la barra.
+   Sus comandas no llevan salsas, pepino, rábano ni limón. Los pedidos a domicilio sí los llevan. */
+const paraMesa = p => Object.assign({}, p, { opciones: lista(p.opciones).filter(o => !['salsas', 'salsasDonde'].includes(o.clave))
+  .map(o => o.clave === 'quitar' ? Object.assign({}, o, { valores: lista(o.valores).filter(v => !['pepino', 'rabanos', 'limon'].includes(v.v)) }) : o)
+  .filter(o => lista(o.valores).length > 0) });
 function itemDeServidor(x, deLinea) {   // deLinea: el cliente de la página de pedidos vio y eligió esas opciones; el ticket repite sus mismas palabras
   const base = { pid: x.pid, persona: parseInt(x.persona || 0, 10) || 0, qty: Math.max(1, parseInt(x.qty, 10) || 1), nota: String(x.nota || '').slice(0, 80) };
   const p = producto(x.pid);
   const respaldo = (motivo) => Object.assign(base, { nombre: x.nombre || x.pid, precio: Number(x.precio) || 0, mods: lista(x.mods), elecciones: {}, extras: [], cargos: [], desconocido: motivo });
   if (!p) return respaldo('no está en la carta de esta página');
-  const pr = precioRenglon(p, x.elecciones, x.extras);
+  const pr = precioRenglon(deLinea ? p : paraMesa(p), x.elecciones, x.extras);
   if (!pr.ok) return respaldo(pr.error);
   const dif = x.precio != null && Math.abs(pr.unit - Number(x.precio)) > 0.009;
   return Object.assign(base, { nombre: p.nombre, precio: pr.unit, mods: (deLinea && lista(x.mods).length) ? lista(x.mods).map(m => String(m).slice(0, 90)).slice(0, 14) : pr.mods, elecciones: pr.elecciones, extras: pr.extras, cargos: pr.cargos, difPrecio: dif });
@@ -762,7 +767,7 @@ function pedidoDePrueba() {
   const items = [], vistas = new Set();
   for (const p of CFG.productos.filter(x => x.activo)) {
     if (vistas.has(p.cat) || items.length >= 8) continue; vistas.add(p.cat);
-    const pr = precioRenglon(p, eleccionesPred(p), []); if (!pr.ok) continue;
+    const pr = precioRenglon(paraMesa(p), eleccionesPred(paraMesa(p)), []); if (!pr.ok) continue;
     items.push({ pid: p.id, nombre: p.nombre, persona: 0, qty: 1, nota: '', precio: pr.unit, mods: pr.mods, elecciones: pr.elecciones, extras: [], cargos: pr.cargos });
   }
   const n = PEDIDOS.filter(p => p.prueba).length + 1;
